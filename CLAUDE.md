@@ -1,0 +1,113 @@
+# VTMWallet — App de finanzas personales (PWA para iPhone)
+
+> Documento base del proyecto. Combina el prompt original del usuario con los módulos propuestos.
+> Las decisiones marcadas como **[PENDIENTE]** todavía no están confirmadas.
+
+## Contexto sobre el usuario
+- Sabe Python y .NET. Está acostumbrado a sistemas web: frontend que consume APIs.
+- Nunca usó React, Vite ni TypeScript. Quiere aprenderlos mientras construimos la app.
+- Programa en VS Code, en Windows.
+
+## Cómo trabajar
+- Paso a paso, en etapas chicas que se puedan probar en local antes de seguir.
+- Explicar los conceptos de React, Vite y TypeScript la primera vez que aparecen, comparándolos
+  con lo que ya conoce (C#, Python, APIs) cuando sirva.
+- Dar archivos completos e indicar en qué ruta va cada uno.
+- Explicar cada comando de terminal antes de pedirle que lo ejecute.
+- Antes de tomar una decisión importante de diseño, consultar.
+- Responder en español (rioplatense).
+
+## Objetivo
+App de finanzas personales para usar desde el iPhone como una app más: una PWA que se agrega desde
+Safari con "Agregar a pantalla de inicio" (ícono propio, pantalla completa). No se mueve dinero real:
+sirve para llevar el control de gastos, cuentas e inversiones y estar informado del mercado.
+Al principio la usa solo el autor, pero se va a compartir con amigos y familia, así que es
+**multiusuario desde el principio**: cada usuario ve solo sus datos.
+
+## Stack definido (no cambiar sin consultar)
+- **Backend:** Python + FastAPI
+  - SQLAlchemy 2.x (ORM) + Alembic (migraciones) + psycopg (driver de Postgres)
+  - Pydantic para validar datos
+  - Login con JWT y contraseñas hasheadas con Argon2; token en cookie httpOnly (`SameSite=Lax`, `Secure` en producción)
+- **Frontend:** React + Vite + TypeScript + vite-plugin-pwa
+  - Mobile-first
+  - Manifest con nombre, colores e íconos (incluido `apple-touch-icon`), `display: standalone`
+- **Base de datos:** PostgreSQL. Local para desarrollo; Neon (plan gratuito) en producción.
+- **Hosting:** Vercel (plan gratuito)
+  - Frontend como sitio estático; backend FastAPI con el runtime de Python de Vercel
+  - Mismo dominio: `/api/*` → backend, el resto → frontend (sin CORS)
+  - Revisar la documentación actual de Vercel antes de configurarlo
+
+### Notas por correr en serverless (Vercel)
+- Usar la cadena de conexión **con pooler** de Neon y `NullPool` en SQLAlchemy en producción.
+- Las migraciones de Alembic se corren a mano o desde CI, nunca al arrancar la app.
+- La PWA instalada en iOS tiene almacenamiento separado de Safari: hay que loguearse una vez dentro de la app.
+
+## Estructura del repositorio
+```
+VTMWallet/
+├── backend/    → FastAPI (app/models, app/schemas, app/routers, main.py, alembic/)
+├── frontend/   → React + Vite + TS + PWA
+└── vercel.json
+```
+
+## Reglas técnicas
+- La plata se guarda como `NUMERIC`/`Decimal`, nunca como float.
+- Cada cuenta tiene su moneda: ARS o USD.
+- Fechas en la zona horaria `America/Buenos_Aires`.
+- Todas las consultas filtran por el usuario logueado.
+- Configuración (cadena de conexión, clave secreta del JWT) en variables de entorno (`.env`), nunca en el código.
+
+## Decisiones de diseño
+- **IDs:** UUID en lugar de enteros (confirmado; permite crear registros sin conexión desde el celular).
+- **Sin dinero real:** la app solo registra números para saber cuánta plata hay. Nada se transfiere ni se cobra de verdad.
+- **Saldo de cada cuenta:** saldo inicial + movimientos (calculado), más un "ajustar saldo" que genera un
+  movimiento de ajuste por la diferencia con el valor real que carga el usuario.
+- **Transferencias entre cuentas propias:** son solo registros. Guardan monto de salida y monto de entrada
+  (pueden ser monedas distintas); el tipo de cambio queda implícito.
+- **Resumen mensual:** totales separados por moneda (ARS y USD) hasta tener cotización automática.
+- **Movimientos con `origen` (manual, ajuste, importado, Mercado Pago) e `id_externo`:** para evitar duplicados al importar.
+- **Raíz del repo:** `VTMWallet/`.
+
+## Versión 1 (alcance acordado)
+1. Registro y login.
+2. Cuentas: efectivo, banco, Mercado Pago, tarjeta. Cada una en ARS o USD.
+3. Movimientos: gasto, ingreso y transferencia entre cuentas propias.
+4. Categorías: algunas por defecto, más las que cree el usuario.
+5. Resumen mensual: total de ingresos y gastos, saldo por cuenta y gráfico de gastos por categoría.
+
+## Próximas versiones (no hacer todavía, pero que el diseño no las impida)
+**Finanzas personales**
+- Presupuesto mensual por categoría
+- Compras en cuotas con tarjeta
+- Importar resúmenes de banco y tarjeta (PDF/Excel/CSV) y movimientos de Mercado Pago
+- Carga sin conexión con sincronización posterior
+
+**Mercado e información**
+- Cotización del dólar automática (oficial, blue, MEP)
+- Mercado: cripto, acciones, CEDEARs, con variación diaria; más adelante inflación y tasas
+
+**Inversiones**
+- Cartera: activo, cantidad, precio de compra → valor actual, ganancia o pérdida en % y en dinero
+
+**Calculadoras**
+- Conversor de monedas con cotización en vivo
+- Interés compuesto y plazo fijo
+- Cuotas vs. contado, considerando la inflación
+- "Según compras": cuántos meses de ahorro para comprar algo, cuánto se gastó en X
+
+**Lista de deseos**
+- Producto, precio, prioridad y link; cuánto falta y su precio en ARS/USD
+
+**Dashboard**
+- Gasto del mes vs. presupuesto, valor de inversiones, cotizaciones clave y próxima compra deseada
+
+## Primer paso (terminado el 2026-12-12)
+Esqueleto funcionando en local:
+1. Backend FastAPI con endpoint `/api/health`, conectado al Postgres local, con Alembic configurado.
+2. Frontend React + Vite + TS que llame a ese endpoint y muestre el resultado.
+3. PWA básica (manifest e íconos de ejemplo) para probar "Agregar a pantalla de inicio".
+4. Instrucciones para levantar ambos en VS Code.
+
+## Paso actual
+Modelo de datos de la versión 1 (usuarios, cuentas, categorías, movimientos) y su primera migración.

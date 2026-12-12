@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node / Vite
+node_modules/
+dist/
+dev-dist/
+
+# Variables de entorno (contienen contraseñas y claves)
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Editor / sistema
+.DS_Store
+Thumbs.db

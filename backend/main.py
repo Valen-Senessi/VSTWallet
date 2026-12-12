@@ -1,0 +1,18 @@
+"""Punto de entrada de la API (como Program.cs en ASP.NET).
+
+Todas las rutas van bajo /api, porque en producción Vercel manda /api/* al backend
+y el resto al frontend.
+"""
+
+from fastapi import FastAPI
+
+from app.routers import health
+
+app = FastAPI(
+    title="VTMWallet API",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+    redoc_url=None,
+)
+
+app.include_router(health.router, prefix="/api")

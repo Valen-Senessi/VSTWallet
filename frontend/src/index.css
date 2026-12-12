@@ -1,0 +1,112 @@
+/* Estilos globales, pensados primero para el celular (mobile-first). */
+
+:root {
+  --bg: #0b1220;
+  --surface: #131c2e;
+  --border: #22304a;
+  --text: #e5e9f0;
+  --text-muted: #8a96ab;
+  --accent: #22c55e;
+  --danger: #f87171;
+
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+/* Respeta el notch y la barra inferior del iPhone en modo pantalla completa */
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.subtitle {
+  margin: 4px 0 24px;
+  color: var(--text-muted);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.status {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+}
+
+.status-error {
+  color: var(--danger);
+}
+
+.status-list {
+  margin: 0 0 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.status-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.status-list dt {
+  color: var(--text-muted);
+}
+
+.status-list dd {
+  margin: 0;
+  text-align: right;
+}
+
+.ok {
+  color: var(--accent);
+}
+
+.bad {
+  color: var(--danger);
+}
+
+button {
+  width: 100%;
+  min-height: 44px; /* tamaño mínimo cómodo para tocar con el dedo */
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #052e16;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -1,0 +1,52 @@
+"""Valores fijos que usan los modelos (como los enum de C#).
+
+En la base se guardan como texto con una restricción CHECK, no como ENUM de
+Postgres: así agregar un valor nuevo es una migración simple.
+"""
+
+from enum import StrEnum
+
+from sqlalchemy import Enum
+
+
+class AccountType(StrEnum):
+    CASH = "efectivo"
+    BANK = "banco"
+    MERCADO_PAGO = "mercado_pago"
+    CARD = "tarjeta"
+
+
+class Currency(StrEnum):
+    ARS = "ARS"
+    USD = "USD"
+
+
+class CategoryType(StrEnum):
+    EXPENSE = "gasto"
+    INCOME = "ingreso"
+
+
+class MovementType(StrEnum):
+    EXPENSE = "gasto"
+    INCOME = "ingreso"
+    TRANSFER = "transferencia"
+    ADJUSTMENT = "ajuste"
+
+
+class MovementSource(StrEnum):
+    MANUAL = "manual"
+    ADJUSTMENT = "ajuste"
+    IMPORTED = "importado"
+    MERCADO_PAGO = "mercado_pago"
+
+
+def text_enum(enum_class: type[StrEnum], name: str) -> Enum:
+    """Columna de texto que solo acepta los valores del enum (guarda el valor, no el nombre)."""
+    return Enum(
+        enum_class,
+        name=name,
+        native_enum=False,
+        create_constraint=True,
+        length=20,
+        values_callable=lambda e: [member.value for member in e],
+    )

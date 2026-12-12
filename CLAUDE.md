@@ -69,6 +69,20 @@ VTMWallet/
 - **Movimientos con `origen` (manual, ajuste, importado, Mercado Pago) e `id_externo`:** para evitar duplicados al importar.
 - **Raíz del repo:** `VTMWallet/`.
 
+### Modelo de datos v1 (confirmado)
+- Tablas y columnas en español; código (clases, atributos) en inglés.
+- `usuarios`: email único (en minúsculas), nombre, DNI opcional y único (7-8 dígitos, texto), password_hash.
+- `cuentas` y `categorias` se **archivan** en lugar de borrarse si tienen movimientos.
+- Categorías por defecto: se copian a cada usuario al registrarse.
+  Gastos: Supermercado, Comida afuera, Transporte, Servicios, Alquiler, Salud, Educación, Ropa,
+  Entretenimiento, Suscripciones, Regalos, Otros. Ingresos: Sueldo, Freelance, Ventas, Intereses, Regalos, Otros.
+- `movimientos`: transferencia en una sola fila (cuenta/monto de origen y de destino). Montos positivos salvo
+  en ajustes, que llevan signo. Los ajustes no cuentan como ingreso ni gasto en el resumen mensual.
+  Las reglas por tipo las valida un CHECK en la base.
+- Plata en `NUMERIC(14,2)`. Inversiones (más decimales) irán en tablas propias.
+- Tarjeta de crédito en v1: una cuenta más, con saldo normalmente negativo (lo que se debe).
+- Enums guardados como texto + CHECK (no ENUM nativo de Postgres).
+
 ## Versión 1 (alcance acordado)
 1. Registro y login.
 2. Cuentas: efectivo, banco, Mercado Pago, tarjeta. Cada una en ARS o USD.

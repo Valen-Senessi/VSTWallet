@@ -4,7 +4,7 @@
 // parecido al data binding de un formulario en Blazor o WPF.
 
 import { browserSupportsWebAuthn } from '@simplewebauthn/browser'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client.ts'
 import { useAuth, type LockReason } from '../auth/AuthContext.ts'
 import { biometricName, hasPasskeyOnDevice, passkeyErrorMessage } from '../auth/passkeySupport.ts'
@@ -53,6 +53,20 @@ export function LoginScreen({ reason, onGoToRegister }: Props) {
     }
   }
 
+  // Face ID automático: si este dispositivo ya lo tiene activado, se pide apenas aparece
+  // la pantalla (al abrir la app, al volver de segundo plano o si venció la sesión).
+  // No se pide después de tocar "Salir": ahí el usuario eligió irse.
+  // Si cancela, o el navegador no lo permite sin un toque, queda el botón como alternativa.
+  const autoPromptDone = useRef(false)
+  useEffect(() => {
+    // useRef evita pedirlo dos veces (en desarrollo, React ejecuta los efectos dos veces)
+    if (autoPromptDone.current || !passkeyFirst || reason === 'logout') return
+    autoPromptDone.current = true
+    void handlePasskey()
+    // Solo al aparecer la pantalla: por eso la lista de dependencias está vacía
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const notice = NOTICES[reason]
 
   const passkeyButton = supportsPasskeys && (
@@ -69,7 +83,7 @@ export function LoginScreen({ reason, onGoToRegister }: Props) {
   return (
     <main className="app auth-screen">
       <header className="app-header">
-        <h1>VTMWallet</h1>
+        <h1>VSTWallet</h1>
         <p className="subtitle">Ingresá para ver tus finanzas</p>
       </header>
 

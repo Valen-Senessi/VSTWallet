@@ -12,7 +12,7 @@ function App() {
 
   switch (state.status) {
     case 'checking':
-      return <main className="app splash">VTMWallet</main>
+      return <main className="app splash">VSTWallet</main>
 
     case 'authenticated':
       return <HomeScreen user={state.user} />

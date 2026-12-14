@@ -1,4 +1,4 @@
-# VTMWallet
+# VSTWallet
 Este repositorio cuenta con una billetera virtual creada por mí para uso personal y con el objetivo de que algún día todos puedan hacer uso y disfrute de ella. La idea central es que el usuario se familiarice con la economía mundial y reorganice la suya.
 
 No maneja dinero real: registra cuentas, movimientos e inversiones para llevar el control de las finanzas personales y estar informado del mercado. Es una PWA pensada para usarse desde el iPhone ("Agregar a pantalla de inicio").
@@ -10,7 +10,7 @@ No maneja dinero real: registra cuentas, movimientos e inversiones para llevar e
 
 ## Estructura
 ```
-VTMWallet/
+VSTWallet/
 ├── backend/    API FastAPI (todas las rutas bajo /api)
 └── frontend/   React + Vite + TS + PWA
 ```
@@ -28,7 +28,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env        # completar la contraseña de Postgres
-& "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -U postgres -h localhost vtmwallet
+& "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -U postgres -h localhost vstwallet
 alembic upgrade head
 ```
 

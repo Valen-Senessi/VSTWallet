@@ -35,12 +35,12 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=32)
     jwt_algorithm: str = "HS256"
     session_minutes: int = 15
-    cookie_name: str = "vtm_session"
+    cookie_name: str = "vst_session"
     cookie_secure: bool = False
 
     # Passkeys (WebAuthn). El RP ID es el dominio al que quedan atadas las passkeys.
     webauthn_rp_id: str = "localhost"
-    webauthn_rp_name: str = "VTMWallet"
+    webauthn_rp_name: str = "VSTWallet"
     # Orígenes desde los que se aceptan passkeys, separados por coma
     webauthn_origins: str = "http://localhost:5173"
 

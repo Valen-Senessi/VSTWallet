@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from app.routers import auth, health, passkeys
 
 app = FastAPI(
-    title="VTMWallet API",
+    title="VSTWallet API",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
     redoc_url=None,

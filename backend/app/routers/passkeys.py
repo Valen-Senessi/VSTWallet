@@ -39,7 +39,7 @@ from app.security import set_session_cookie
 
 router = APIRouter(prefix="/auth/passkeys", tags=["passkeys"])
 
-CHALLENGE_COOKIE = "vtm_webauthn"
+CHALLENGE_COOKIE = "vst_webauthn"
 CHALLENGE_COOKIE_PATH = "/api/auth/passkeys"
 CHALLENGE_MINUTES = 5
 

@@ -14,8 +14,8 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'VTMWallet',
-        short_name: 'VTMWallet',
+        name: 'VSTWallet',
+        short_name: 'VSTWallet',
         description: 'Finanzas personales: cuentas, movimientos y resumen mensual.',
         lang: 'es-AR',
         start_url: '/',

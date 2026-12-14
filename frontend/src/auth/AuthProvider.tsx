@@ -25,13 +25,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [state.status])
 
   const lock = useCallback(async (reason: LockReason) => {
-    // Primero se oculta todo, después se avisa al backend
-    setState({ status: 'locked', reason })
+    // 1. Se ocultan los datos al instante (pantalla de carga)
+    setState({ status: 'checking' })
+    // 2. Se cierra la sesión en el backend
     try {
       await authApi.logout()
     } catch {
       // Si falla (por ejemplo, sin conexión), la cookie igual vence sola
     }
+    // 3. Recién ahora aparece el login (que puede pedir Face ID enseguida):
+    //    así el logout no puede pisar la sesión nueva
+    setState({ status: 'locked', reason })
   }, [])
 
   // 1. Al abrir la app: cerrar cualquier sesión que haya quedado

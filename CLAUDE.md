@@ -1,4 +1,4 @@
-# VTMWallet — App de finanzas personales (PWA para iPhone)
+# VSTWallet — App de finanzas personales (PWA para iPhone)
 
 > Documento base del proyecto. Combina el prompt original del usuario con los módulos propuestos.
 > Las decisiones marcadas como **[PENDIENTE]** todavía no están confirmadas.
@@ -63,13 +63,18 @@ Al principio la usa solo el autor, pero se va a compartir con amigos y familia, 
 - Backend: librería `webauthn` (py_webauthn 3.x). Frontend: `@simplewebauthn/browser` 14.x.
 - Passkeys descubribles (`residentKey: required`) y `userVerification: required` (exige biometría o PIN).
 - Desafíos en la tabla `desafios_webauthn`: duran 5 minutos y se borran al usarlos (`DELETE … RETURNING`).
-  El navegador guarda solo el id del desafío en la cookie `vtm_webauthn` (path `/api/auth/passkeys`).
+  El navegador guarda solo el id del desafío en la cookie `vst_webauthn` (path `/api/auth/passkeys`).
 - Tabla `passkeys`: solo clave pública, contador, nombre del dispositivo, `sincronizada`, último uso.
 - Activar Face ID requiere sesión iniciada. Se ofrece tras ingresar con contraseña; se administra en "Seguridad".
 - Variables: `WEBAUTHN_RP_ID` y `WEBAUTHN_ORIGINS` (local: `localhost` y `http://localhost:5173`;
   producción: `vstwallet.vercel.app` y `https://vstwallet.vercel.app`). En la PC se prueba con Windows Hello
   en `localhost` (no en `127.0.0.1` ni en la IP de la red).
 - El frontend recuerda en `localStorage` si el dispositivo tiene Face ID activado (solo para elegir botones).
+- Si el dispositivo tiene Face ID activado, el login lo pide **automáticamente** al aparecer (al abrir la app,
+  al volver de segundo plano, al vencer la sesión), como las apps de bancos. No después de tocar "Salir".
+  Safari lo permite sin toque desde iOS 17.4 (con límite interno); si falla o se cancela, queda el botón.
+- Al bloquear, primero se muestra la pantalla de carga, se espera el logout y recién después el login,
+  para que el logout no pise la sesión nueva creada con Face ID.
 
 ## Paso 4 (terminado el 2026-12-14)
 Publicado en Vercel + Neon. Verificado: API y base desde gru1, PWA (manifest, service worker, íconos),
@@ -77,7 +82,7 @@ cookie con `Secure`.
 
 ## Estructura del repositorio
 ```
-VTMWallet/
+VSTWallet/
 ├── backend/    → FastAPI (app/models, app/schemas, app/routers, main.py, alembic/)
 ├── frontend/   → React + Vite + TS + PWA
 └── vercel.json
@@ -89,6 +94,9 @@ VTMWallet/
 - Fechas en la zona horaria `America/Buenos_Aires`.
 - Todas las consultas filtran por el usuario logueado.
 - Configuración (cadena de conexión, clave secreta del JWT) en variables de entorno (`.env`), nunca en el código.
+- Si cambia `frontend/package.json`, correr `npm install` y commitear también `package-lock.json`:
+  Vercel instala con `npm ci` y el deploy falla si no coinciden (pasó en el paso 5).
+- Antes de un push que necesite tablas nuevas: `alembic -x target=neon upgrade head`.
 
 ## Decisiones de diseño
 - **IDs:** UUID en lugar de enteros (confirmado; permite crear registros sin conexión desde el celular).
@@ -99,7 +107,9 @@ VTMWallet/
   (pueden ser monedas distintas); el tipo de cambio queda implícito.
 - **Resumen mensual:** totales separados por moneda (ARS y USD) hasta tener cotización automática.
 - **Movimientos con `origen` (manual, ajuste, importado, Mercado Pago) e `id_externo`:** para evitar duplicados al importar.
-- **Raíz del repo:** `VTMWallet/`.
+- **Raíz del repo:** `VSTWallet/`.
+- **Nombre del proyecto: VSTWallet en todos lados** (app, repo, carpetas, base local `vstwallet`, cookies `vst_*`,
+  claves `vst.*`). "VTMWallet"/"vtm" fue un error de tipeo: no volver a usarlo.
 
 ### Modelo de datos v1 (confirmado)
 - Tablas y columnas en español; código (clases, atributos) en inglés.

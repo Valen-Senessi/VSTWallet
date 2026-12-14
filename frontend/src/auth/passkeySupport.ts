@@ -43,8 +43,20 @@ export function passkeyErrorMessage(error: unknown): string | null {
 // ---------- Lo que recuerda este dispositivo ----------
 // No es información sensible: solo sirve para decidir qué botones mostrar.
 
-const DEVICE_KEY = 'vtm.passkey.usuario'
-const DISMISSED_KEY = 'vtm.passkey.rechazado.'
+const DEVICE_KEY = 'vst.passkey.usuario'
+const DISMISSED_KEY = 'vst.passkey.rechazado.'
+
+// Migración: hasta el 2026-12 las claves empezaban con "vtm." (nombre anterior del proyecto).
+// Se pasan a "vst." una sola vez, para no perder lo que ya recordaba el dispositivo.
+for (const oldKey of Object.keys(localStorage)) {
+  if (oldKey.startsWith('vtm.passkey.')) {
+    const newKey = 'vst' + oldKey.slice('vtm'.length)
+    if (localStorage.getItem(newKey) === null) {
+      localStorage.setItem(newKey, localStorage.getItem(oldKey) ?? '')
+    }
+    localStorage.removeItem(oldKey)
+  }
+}
 
 /** Marca que este dispositivo tiene Face ID activado para ese usuario. */
 export function rememberPasskeyOnDevice(userId: string): void {

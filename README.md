@@ -56,3 +56,21 @@ En desarrollo, Vite reenvía las llamadas a `/api/*` hacia FastAPI (puerto 8000)
 3. Compartir → **Agregar a pantalla de inicio**.
 
 Por red local la app se abre con ícono propio y a pantalla completa, pero el modo sin conexión (service worker) solo funciona con HTTPS, es decir, una vez publicada en Vercel.
+
+## Producción
+
+- **Hosting:** Vercel, con [Services](https://vercel.com/docs/services) (`vercel.json`): `/api/*` → `backend/`, el resto → `frontend/`. Cada `git push` a `main` publica una versión nueva.
+- **Base de datos:** Neon (región São Paulo).
+- **Variables de entorno en Vercel:** `DATABASE_URL` (conexión con pooler de Neon), `SERVERLESS=true`, `JWT_SECRET`, `COOKIE_SECURE=true`, `SESSION_MINUTES=15`.
+
+### Migraciones en producción
+
+Se corren a mano desde la PC, antes de publicar código que las necesite:
+
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+alembic -x target=neon upgrade head
+```
+
+Usa la conexión directa de Neon guardada en `backend/.env.neon` (ver `backend/.env.neon.example`).

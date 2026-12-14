@@ -38,10 +38,21 @@ Al principio la usa solo el autor, pero se va a compartir con amigos y familia, 
   - Mismo dominio: `/api/*` → backend, el resto → frontend (sin CORS)
   - Revisar la documentación actual de Vercel antes de configurarlo
 
-### Notas por correr en serverless (Vercel)
-- Usar la cadena de conexión **con pooler** de Neon y `NullPool` en SQLAlchemy en producción.
-- Las migraciones de Alembic se corren a mano o desde CI, nunca al arrancar la app.
-- La PWA instalada en iOS tiene almacenamiento separado de Safari: hay que loguearse una vez dentro de la app.
+### Producción (Vercel + Neon), según la documentación revisada el 2026-12-13
+- Vercel **Services** (beta, disponible en Hobby): `vercel.json` en la raíz declara los servicios `frontend/`
+  (Vite, `dist`) y `backend/` (`entrypoint: main:app`), y rewrites `/api/(.*)` → backend, `/(.*)` → frontend.
+  El backend recibe la ruta completa (`/api/...`). Python fijado en `backend/.python-version` (3.13).
+- Región: Vercel `gru1` y Neon `aws-sa-east-1` (ambas São Paulo).
+- App en Vercel: `DATABASE_URL` = conexión **con pooler** de Neon (`-pooler` en el host), `SERVERLESS=true`
+  (NullPool + `prepare_threshold=None`, porque el pooler es PgBouncer en modo transacción), `COOKIE_SECURE=true`,
+  `JWT_SECRET` propio de producción, `SESSION_MINUTES=15`.
+- Las URLs `postgresql://` de Neon se convierten solas a `postgresql+psycopg://` (`app/config.py`).
+- Migraciones: siempre a mano desde la PC, con la conexión **directa** de Neon guardada en `backend/.env.neon`:
+  `alembic -x target=neon upgrade head`. Nunca al arrancar la app.
+- Neon Free: 1 GB de almacenamiento y 100 CU-horas/mes por proyecto, 5 GB/mes de transferencia. Se suspende
+  tras 5 min sin uso (el primer request después tarda unos cientos de ms más). Si se pasan los límites, la base
+  queda suspendida hasta el mes siguiente.
+- El dominio (`<proyecto>.vercel.app`) se define por el nombre del proyecto en Vercel; las passkeys quedan atadas a él.
 
 ## Estructura del repositorio
 ```
@@ -83,6 +94,26 @@ VTMWallet/
 - Tarjeta de crédito en v1: una cuenta más, con saldo normalmente negativo (lo que se debe).
 - Enums guardados como texto + CHECK (no ENUM nativo de Postgres).
 
+### Autenticación (paso 3)
+- Contraseñas con Argon2 (`pwdlib`), JWT con `PyJWT` en cookie httpOnly.
+- Contraseña: mínimo 8 caracteres, al menos una mayúscula y un símbolo (validar en backend y frontend).
+- Login con error genérico: "Email o contraseña incorrectos".
+- Sin verificación de email ni recuperación de contraseña por ahora (más adelante).
+- El usuario debe identificarse siempre al abrir la app (es información sensible) y quiere **Face ID**.
+- Sesión: JWT de 15 minutos que se renueva con cada request (vence tras 15 min sin uso). Cookie de sesión
+  (sin Max-Age), httpOnly, `SameSite=Lax`, `Secure` en producción.
+- Bloqueo en el frontend: al abrir la app y al volver tras más de 1 minuto en segundo plano, pide identificarse.
+- Face ID con passkeys (WebAuthn): se implementa después de publicar en Vercel (requiere HTTPS y dominio fijo).
+  En la PC se puede probar con Windows Hello sobre localhost.
+- Dominio: el gratuito de Vercel (`*.vercel.app`). Cambiarlo después invalida las passkeys.
+- Rutas en español: `/api/auth/registro`, `/login`, `/logout`, `/yo`.
+
+## Orden de los próximos pasos
+3. Registro y login con contraseña + bloqueo de la app (3a backend, 3b frontend)
+4. Publicar en Vercel + Neon
+5. Face ID con passkeys
+6. Resto de la v1: cuentas, movimientos, categorías, resumen mensual
+
 ## Versión 1 (alcance acordado)
 1. Registro y login.
 2. Cuentas: efectivo, banco, Mercado Pago, tarjeta. Cada una en ARS o USD.
@@ -123,5 +154,5 @@ Esqueleto funcionando en local:
 3. PWA básica (manifest e íconos de ejemplo) para probar "Agregar a pantalla de inicio".
 4. Instrucciones para levantar ambos en VS Code.
 
-## Paso actual
-Modelo de datos de la versión 1 (usuarios, cuentas, categorías, movimientos) y su primera migración.
+## Paso 2 (terminado el 2026-12-12)
+Modelo de datos de la versión 1 y migración inicial aplicada.

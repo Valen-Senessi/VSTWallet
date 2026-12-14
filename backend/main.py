@@ -6,7 +6,7 @@ y el resto al frontend.
 
 from fastapi import FastAPI
 
-from app.routers import health
+from app.routers import auth, health
 
 app = FastAPI(
     title="VTMWallet API",
@@ -16,3 +16,4 @@ app = FastAPI(
 )
 
 app.include_router(health.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")

@@ -110,3 +110,116 @@ button:disabled {
   opacity: 0.6;
   cursor: default;
 }
+
+.button-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.link-button {
+  width: auto;
+  min-height: 0;
+  padding: 8px 4px;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Pantallas de login y registro */
+.splash {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.auth-screen .app-header {
+  margin-top: 8dvh;
+}
+
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.card + .card {
+  margin-top: 16px;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field > span {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.optional {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  /* 16px como mínimo: con menos, Safari en iPhone hace zoom al tocar el campo */
+  font: inherit;
+  font-size: 16px;
+}
+
+input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.password-rules {
+  margin: -8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.password-rules .ok {
+  color: var(--accent);
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.notice {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.switch-screen {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--text-muted);
+}

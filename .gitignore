@@ -11,7 +11,7 @@ dev-dist/
 # Variables de entorno (contienen contraseñas y claves)
 .env
 .env.*
-!.env.example
+!*.example
 
 # Vercel
 .vercel/

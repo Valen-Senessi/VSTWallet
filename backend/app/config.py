@@ -38,6 +38,16 @@ class Settings(BaseSettings):
     cookie_name: str = "vtm_session"
     cookie_secure: bool = False
 
+    # Passkeys (WebAuthn). El RP ID es el dominio al que quedan atadas las passkeys.
+    webauthn_rp_id: str = "localhost"
+    webauthn_rp_name: str = "VTMWallet"
+    # Orígenes desde los que se aceptan passkeys, separados por coma
+    webauthn_origins: str = "http://localhost:5173"
+
+    @property
+    def webauthn_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.webauthn_origins.split(",") if origin.strip()]
+
     @field_validator("database_url")
     @classmethod
     def _normalize_url(cls, value: str) -> str:

@@ -40,6 +40,11 @@ class MovementSource(StrEnum):
     MERCADO_PAGO = "mercado_pago"
 
 
+class ChallengePurpose(StrEnum):
+    REGISTRATION = "registro"
+    LOGIN = "login"
+
+
 def text_enum(enum_class: type[StrEnum], name: str) -> Enum:
     """Columna de texto que solo acepta los valores del enum (guarda el valor, no el nombre)."""
     return Enum(

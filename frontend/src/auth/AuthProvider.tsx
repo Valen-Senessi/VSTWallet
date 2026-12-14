@@ -8,7 +8,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as authApi from '../api/auth.ts'
 import { setUnauthorizedHandler } from '../api/client.ts'
+import * as passkeysApi from '../api/passkeys.ts'
 import { AuthContext, type AuthContextValue, type AuthState, type LockReason } from './AuthContext.ts'
+import { rememberPasskeyOnDevice } from './passkeySupport.ts'
 
 const LOCK_AFTER_MS = 60_000 // 1 minuto en segundo plano
 
@@ -82,6 +84,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: 'authenticated', user })
   }, [])
 
+  const loginWithPasskey = useCallback(async () => {
+    const user = await passkeysApi.loginWithPasskey()
+    rememberPasskeyOnDevice(user.id)
+    setState({ status: 'authenticated', user })
+  }, [])
+
   const register = useCallback(async (data: authApi.RegisterData) => {
     const user = await authApi.register(data)
     setState({ status: 'authenticated', user })
@@ -91,8 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // useMemo evita crear un objeto nuevo en cada render (y redibujar a todos los que usan useAuth)
   const value = useMemo<AuthContextValue>(
-    () => ({ state, login, register, logout }),
-    [state, login, register, logout],
+    () => ({ state, login, loginWithPasskey, register, logout }),
+    [state, login, loginWithPasskey, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

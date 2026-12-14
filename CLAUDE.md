@@ -52,7 +52,28 @@ Al principio la usa solo el autor, pero se va a compartir con amigos y familia, 
 - Neon Free: 1 GB de almacenamiento y 100 CU-horas/mes por proyecto, 5 GB/mes de transferencia. Se suspende
   tras 5 min sin uso (el primer request después tarda unos cientos de ms más). Si se pasan los límites, la base
   queda suspendida hasta el mes siguiente.
-- El dominio (`<proyecto>.vercel.app`) se define por el nombre del proyecto en Vercel; las passkeys quedan atadas a él.
+- **Dominio de producción: https://vstwallet.vercel.app** (proyecto `vstwallet` en el team VST / `vst15` de Vercel).
+  Variables de entorno: Settings → Environments → Production (no hay sección aparte en el menú).
+  Las passkeys quedan atadas a este dominio: no cambiarlo sin consultar.
+- Neon: proyecto en `aws-sa-east-1`, base `neondb`. Migración inicial aplicada el 2026-12-14.
+- `/api/docs` (Swagger) queda público en producción. Rutas del frontend que no existen devuelven 404:
+  cuando se agregue un router hay que sumar un fallback a `index.html` en el servicio frontend.
+
+### Passkeys / Face ID (paso 5)
+- Backend: librería `webauthn` (py_webauthn 3.x). Frontend: `@simplewebauthn/browser` 14.x.
+- Passkeys descubribles (`residentKey: required`) y `userVerification: required` (exige biometría o PIN).
+- Desafíos en la tabla `desafios_webauthn`: duran 5 minutos y se borran al usarlos (`DELETE … RETURNING`).
+  El navegador guarda solo el id del desafío en la cookie `vtm_webauthn` (path `/api/auth/passkeys`).
+- Tabla `passkeys`: solo clave pública, contador, nombre del dispositivo, `sincronizada`, último uso.
+- Activar Face ID requiere sesión iniciada. Se ofrece tras ingresar con contraseña; se administra en "Seguridad".
+- Variables: `WEBAUTHN_RP_ID` y `WEBAUTHN_ORIGINS` (local: `localhost` y `http://localhost:5173`;
+  producción: `vstwallet.vercel.app` y `https://vstwallet.vercel.app`). En la PC se prueba con Windows Hello
+  en `localhost` (no en `127.0.0.1` ni en la IP de la red).
+- El frontend recuerda en `localStorage` si el dispositivo tiene Face ID activado (solo para elegir botones).
+
+## Paso 4 (terminado el 2026-12-14)
+Publicado en Vercel + Neon. Verificado: API y base desde gru1, PWA (manifest, service worker, íconos),
+cookie con `Secure`.
 
 ## Estructura del repositorio
 ```

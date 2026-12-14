@@ -18,6 +18,7 @@ export type AuthState =
 export type AuthContextValue = {
   state: AuthState
   login: (email: string, password: string) => Promise<void>
+  loginWithPasskey: () => Promise<void>
   register: (data: RegisterData) => Promise<void>
   logout: () => Promise<void>
 }

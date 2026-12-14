@@ -1,11 +1,13 @@
-// Pantalla de ingreso.
+// Pantalla de ingreso: con Face ID (si está activado en este dispositivo) o con contraseña.
 //
 // Formularios en React: cada campo guarda su valor en un useState ("componente controlado"),
 // parecido al data binding de un formulario en Blazor o WPF.
 
+import { browserSupportsWebAuthn } from '@simplewebauthn/browser'
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client.ts'
 import { useAuth, type LockReason } from '../auth/AuthContext.ts'
+import { biometricName, hasPasskeyOnDevice, passkeyErrorMessage } from '../auth/passkeySupport.ts'
 
 const NOTICES: Partial<Record<LockReason, string>> = {
   background: 'La app se bloqueó porque estuvo un rato en segundo plano.',
@@ -18,11 +20,15 @@ type Props = {
 }
 
 export function LoginScreen({ reason, onGoToRegister }: Props) {
-  const { login } = useAuth()
+  const { login, loginWithPasskey } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  const supportsPasskeys = browserSupportsWebAuthn()
+  // Si este dispositivo ya tiene Face ID activado, se muestra como opción principal
+  const passkeyFirst = supportsPasskeys && hasPasskeyOnDevice()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault() // evita que el navegador recargue la página al enviar el form
@@ -36,7 +42,29 @@ export function LoginScreen({ reason, onGoToRegister }: Props) {
     }
   }
 
+  async function handlePasskey() {
+    setError(null)
+    setSubmitting(true)
+    try {
+      await loginWithPasskey()
+    } catch (err) {
+      setError(passkeyErrorMessage(err))
+      setSubmitting(false)
+    }
+  }
+
   const notice = NOTICES[reason]
+
+  const passkeyButton = supportsPasskeys && (
+    <button
+      type="button"
+      className={passkeyFirst ? undefined : 'button-secondary'}
+      onClick={handlePasskey}
+      disabled={submitting}
+    >
+      Entrar con {biometricName}
+    </button>
+  )
 
   return (
     <main className="app auth-screen">
@@ -46,6 +74,13 @@ export function LoginScreen({ reason, onGoToRegister }: Props) {
       </header>
 
       {notice && <p className="notice">{notice}</p>}
+
+      {passkeyFirst && (
+        <>
+          {passkeyButton}
+          <p className="divider">o con tu contraseña</p>
+        </>
+      )}
 
       <form className="card form" onSubmit={handleSubmit} noValidate>
         <label className="field">
@@ -74,9 +109,11 @@ export function LoginScreen({ reason, onGoToRegister }: Props) {
 
         {error && <p className="form-error" role="alert">{error}</p>}
 
-        <button type="submit" disabled={submitting || !email || !password}>
+        <button type="submit" className={passkeyFirst ? 'button-secondary' : undefined} disabled={submitting || !email || !password}>
           {submitting ? 'Ingresando…' : 'Ingresar'}
         </button>
+
+        {!passkeyFirst && passkeyButton}
       </form>
 
       <p className="switch-screen">

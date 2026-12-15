@@ -56,8 +56,8 @@ Al principio la usa solo el autor, pero se va a compartir con amigos y familia, 
   Variables de entorno: Settings → Environments → Production (no hay sección aparte en el menú).
   Las passkeys quedan atadas a este dominio: no cambiarlo sin consultar.
 - Neon: proyecto en `aws-sa-east-1`, base `neondb`. Migración inicial aplicada el 2026-12-14.
-- `/api/docs` (Swagger) queda público en producción. Rutas del frontend que no existen devuelven 404:
-  cuando se agregue un router hay que sumar un fallback a `index.html` en el servicio frontend.
+- `/api/docs` (Swagger) queda público en producción. El servicio frontend tiene un rewrite a
+  `/index.html` para que las rutas de React Router (ej.: `/cuentas`) funcionen al recargar (verificar tras el deploy).
 
 ### Passkeys / Face ID (paso 5)
 - Backend: librería `webauthn` (py_webauthn 3.x). Frontend: `@simplewebauthn/browser` 14.x.
@@ -73,6 +73,9 @@ Al principio la usa solo el autor, pero se va a compartir con amigos y familia, 
 - Si el dispositivo tiene Face ID activado, el login lo pide **automáticamente** al aparecer (al abrir la app,
   al volver de segundo plano, al vencer la sesión), como las apps de bancos. No después de tocar "Salir".
   Safari lo permite sin toque desde iOS 17.4 (con límite interno); si falla o se cancela, queda el botón.
+- iOS siempre muestra el cartel "¿Iniciar sesión con tu llave de acceso…?" antes de Face ID: una web no puede
+  saltearlo. Face ID directo (como Naranja X) solo con app nativa (ej.: Capacitor + LocalAuthentication; requiere
+  Apple Developer y compilar en Mac). Decisión 2026-12-14: dejarlo así; evaluar app nativa más adelante.
 - Al bloquear, primero se muestra la pantalla de carga, se espera el logout y recién después el login,
   para que el logout no pise la sesión nueva creada con Face ID.
 
@@ -143,7 +146,20 @@ VSTWallet/
 3. Registro y login con contraseña + bloqueo de la app (3a backend, 3b frontend)
 4. Publicar en Vercel + Neon
 5. Face ID con passkeys
-6. Resto de la v1: cuentas, movimientos, categorías, resumen mensual
+6. Resto de la v1:
+   - 6a navegación + cuentas (código terminado el 2026-12-15)
+   - 6b movimientos (alta, edición, borrado, lista, ajustar saldo) + botón flotante "+"
+   - 6c categorías (ver, crear, renombrar, archivar)
+   - 6d resumen mensual (en Inicio)
+
+### Decisiones del paso 6
+- React Router (`react-router` 8, requiere Node 22.22+). Barra de pestañas: Inicio / Movimientos / Cuentas / Ajustes.
+- Al bloquearse la app se conserva la URL; al tocar "Salir" se vuelve a Inicio.
+- La plata viaja como texto con 2 decimales; en el frontend se opera en centavos con BigInt (`src/utils/money.ts`).
+- Formato `$ 1.234,56` / `US$ 1.234,56`, negativos en rojo. Signo con "Tengo / Debo" (el teclado del iPhone no tiene menos).
+- Cuentas: los totales son por moneda y no incluyen archivadas. No se puede cambiar la moneda ni borrar si hay movimientos.
+- Movimientos editables y borrables; fecha por defecto hoy (Argentina).
+- Gráfico por categoría: barras horizontales en CSS, sin librería.
 
 ## Versión 1 (alcance acordado)
 1. Registro y login.

@@ -1,11 +1,19 @@
 // Componente raíz: decide qué pantalla mostrar según el estado de la sesión.
-// (Cuando haya más pantallas vamos a sumar un router; por ahora alcanza con esto.)
+// Con la sesión iniciada, la pantalla la elige React Router según la URL.
 
 import { useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router'
+import type { User } from './api/auth.ts'
 import { useAuth, type LockReason } from './auth/AuthContext.ts'
+import { Layout } from './components/Layout.tsx'
+import { AccountsScreen } from './screens/AccountsScreen.tsx'
+import { EditAccountScreen } from './screens/EditAccountScreen.tsx'
 import { HomeScreen } from './screens/HomeScreen.tsx'
 import { LoginScreen } from './screens/LoginScreen.tsx'
+import { MovementsScreen } from './screens/MovementsScreen.tsx'
+import { NewAccountScreen } from './screens/NewAccountScreen.tsx'
 import { RegisterScreen } from './screens/RegisterScreen.tsx'
+import { SettingsScreen } from './screens/SettingsScreen.tsx'
 
 function App() {
   const { state } = useAuth()
@@ -15,11 +23,30 @@ function App() {
       return <main className="app splash">VSTWallet</main>
 
     case 'authenticated':
-      return <HomeScreen user={state.user} />
+      return <AppRoutes user={state.user} />
 
     case 'locked':
       return <AuthScreens reason={state.reason} />
   }
+}
+
+// Tabla de rutas: qué pantalla corresponde a cada URL, como los @router.get("/...") de FastAPI.
+// Todas van dentro de <Layout>, que agrega la barra de pestañas.
+function AppRoutes({ user }: { user: User }) {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<HomeScreen user={user} />} />
+        <Route path="/movimientos" element={<MovementsScreen />} />
+        <Route path="/cuentas" element={<AccountsScreen />} />
+        <Route path="/cuentas/nueva" element={<NewAccountScreen />} />
+        <Route path="/cuentas/:id" element={<EditAccountScreen />} />
+        <Route path="/ajustes" element={<SettingsScreen user={user} />} />
+        {/* Cualquier otra URL vuelve al inicio */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  )
 }
 
 // Alterna entre login y registro. Al bloquearse la app, este componente se vuelve

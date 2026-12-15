@@ -17,13 +17,7 @@ const dateFormatter = new Intl.DateTimeFormat('es-AR', {
   timeZone: 'America/Buenos_Aires',
 })
 
-type Props = {
-  userId: string
-  // Cambia cuando se activa Face ID desde otra tarjeta, para recargar la lista
-  refreshKey: number
-}
-
-export function PasskeysCard({ userId, refreshKey }: Props) {
+export function PasskeysCard({ userId }: { userId: string }) {
   const [passkeys, setPasskeys] = useState<Passkey[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [working, setWorking] = useState(false)
@@ -38,7 +32,7 @@ export function PasskeysCard({ userId, refreshKey }: Props) {
 
   useEffect(() => {
     void load()
-  }, [load, refreshKey])
+  }, [load])
 
   async function handleAdd() {
     setError(null)

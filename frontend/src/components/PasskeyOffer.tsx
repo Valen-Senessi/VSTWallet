@@ -14,12 +14,7 @@ import {
   rememberPasskeyOnDevice,
 } from '../auth/passkeySupport.ts'
 
-type Props = {
-  userId: string
-  onActivated: () => void
-}
-
-export function PasskeyOffer({ userId, onActivated }: Props) {
+export function PasskeyOffer({ userId }: { userId: string }) {
   const [visible, setVisible] = useState(false)
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -45,7 +40,6 @@ export function PasskeyOffer({ userId, onActivated }: Props) {
       await registerPasskey(deviceName())
       rememberPasskeyOnDevice(userId)
       setVisible(false)
-      onActivated()
     } catch (err) {
       setError(passkeyErrorMessage(err))
     } finally {

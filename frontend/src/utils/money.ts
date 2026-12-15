@@ -1,0 +1,66 @@
+// Plata: leer lo que escribe el usuario, mostrarla y sumarla, siempre sin pasar por float.
+//
+// En JavaScript los números comunes son float (0.1 + 0.2 = 0.30000000000000004). Por eso el
+// backend manda la plata como texto ("1234.50") y acá se opera en centavos con BigInt,
+// un entero exacto de cualquier tamaño.
+
+import type { Currency } from '../api/accounts.ts'
+
+const SYMBOLS: Record<Currency, string> = { ARS: '$', USD: 'US$' }
+
+const MAX_INTEGER_DIGITS = 12 // igual que NUMERIC(14,2) en la base
+
+/** "1234.50" → 123450n */
+export function toCents(amount: string): bigint {
+  const negative = amount.startsWith('-')
+  const [integer, decimals = ''] = amount.replace('-', '').split('.')
+  const cents = BigInt(integer + decimals.padEnd(2, '0'))
+  return negative ? -cents : cents
+}
+
+/** 123450n → "1234.50" */
+export function fromCents(cents: bigint): string {
+  const digits = (cents < 0n ? -cents : cents).toString().padStart(3, '0')
+  return `${cents < 0n ? '-' : ''}${digits.slice(0, -2)}.${digits.slice(-2)}`
+}
+
+export function sumAmounts(amounts: string[]): string {
+  return fromCents(amounts.reduce((total, amount) => total + toCents(amount), 0n))
+}
+
+export function isNegative(amount: string): boolean {
+  return toCents(amount) < 0n
+}
+
+/** "-1234.50" → "-1.234,50" */
+export function formatAmount(amount: string): string {
+  const [integer, decimals] = fromCents(toCents(amount)).split('.')
+  // Pone un punto cada tres dígitos, contando desde la derecha
+  return `${integer.replace(/\B(?=(\d{3})+$)/g, '.')},${decimals}`
+}
+
+/** "-1234.50" en ARS → "-$ 1.234,50" */
+export function formatMoney(amount: string, currency: Currency): string {
+  const text = formatAmount(amount)
+  const sign = text.startsWith('-') ? '-' : ''
+  //   es un espacio que no permite cortar la línea entre el símbolo y el número
+  return `${sign}${SYMBOLS[currency]} ${text.replace('-', '')}`
+}
+
+/**
+ * Lo que escribe el usuario → "1234.50". Devuelve null si no es un monto válido.
+ * Acepta "1234", "1234,5", "1.234,56" y también "12.50".
+ * Sin coma, un punto seguido de tres dígitos separa miles: "1.234" es mil doscientos treinta y cuatro.
+ */
+export function parseAmount(text: string): string | null {
+  const clean = text.trim()
+
+  const withThousands = /^(\d{1,3}(?:\.\d{3})+)(?:,(\d{0,2}))?$/.exec(clean)
+  const plain = /^(\d+)(?:[.,](\d{0,2}))?$/.exec(clean)
+  const match = withThousands ?? plain
+  if (match === null) return null
+
+  const integer = match[1].replaceAll('.', '').replace(/^0+(?=\d)/, '')
+  if (integer.length > MAX_INTEGER_DIGITS) return null
+  return `${integer}.${(match[2] ?? '').padEnd(2, '0')}`
+}

@@ -17,7 +17,7 @@ VSTWallet/
 
 ## Cómo levantarlo en local
 
-Requisitos: Python 3.13, Node 20.19+ (o 22.12+), PostgreSQL corriendo.
+Requisitos: Python 3.13, Node 22.22+, PostgreSQL corriendo.
 
 ### Primera vez
 

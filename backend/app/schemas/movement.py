@@ -7,7 +7,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
 
 from app.dates import today
-from app.models.enums import Currency, MovementSource, MovementType
+from app.models.enums import Currency, MovementSource, MovementType, OperationType
 from app.schemas.account import Money, MoneyOut
 
 PositiveMoney = Annotated[Money, Field(gt=0)]
@@ -80,6 +80,12 @@ class CategoryRef(BaseModel):
     name: str
 
 
+class InvestmentRef(BaseModel):
+    asset_id: uuid.UUID
+    symbol: str
+    type: OperationType
+
+
 class MovementResponse(BaseModel):
     id: uuid.UUID
     type: MovementType
@@ -91,3 +97,5 @@ class MovementResponse(BaseModel):
     category: CategoryRef | None
     destination_account: AccountRef | None
     destination_amount: MoneyOut | None
+    # Solo en los movimientos de una compra o venta de inversiones
+    investment: InvestmentRef | None

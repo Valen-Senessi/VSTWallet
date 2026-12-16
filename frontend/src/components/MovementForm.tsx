@@ -72,7 +72,7 @@ function Fields({
   categories,
 }: Props & { accounts: Account[]; categories: Category[] }) {
   const [type, setType] = useState<EditableMovementType>(
-    movement && movement.type !== 'ajuste' ? movement.type : 'gasto',
+    movement && movement.type !== 'ajuste' && movement.type !== 'inversion' ? movement.type : 'gasto',
   )
   const [amount, setAmount] = useState(movement ? formatAmount(movement.amount) : '')
   const [accountId, setAccountId] = useState(movement?.account.id ?? accounts[0].id)

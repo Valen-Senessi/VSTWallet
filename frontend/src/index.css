@@ -295,13 +295,14 @@ a.link-button {
   inset: auto 0 0;
   display: flex;
   justify-content: center;
-  padding: 0 8px env(safe-area-inset-bottom);
+  padding: 0 4px env(safe-area-inset-bottom);
   background: var(--surface);
   border-top: 1px solid var(--border);
 }
 
 .tab {
   flex: 1;
+  min-width: 0;
   max-width: 120px;
   min-height: 56px;
   display: grid;
@@ -309,7 +310,7 @@ a.link-button {
   justify-items: center;
   gap: 2px;
   color: var(--text-muted);
-  font-size: 0.72rem;
+  font-size: clamp(0.6rem, 2.9vw, 0.72rem); /* cinco pestañas también en pantallas chicas */
   text-decoration: none;
 }
 
@@ -631,4 +632,93 @@ small a {
 
 .conversion {
   margin: 0;
+}
+
+/* Inversiones */
+.picked-asset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.picked-asset .link-button {
+  margin-left: auto;
+}
+
+.asset-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.asset-results li + li {
+  border-top: 1px solid var(--border);
+}
+
+.asset-results button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.checkbox input {
+  flex: none;
+  width: 22px;
+  min-height: 22px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.checkbox small {
+  display: block;
+}
+
+.operation-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.operation-summary .amount {
+  font-size: 1.25rem;
+}
+
+.operation {
+  padding-bottom: 8px;
+}
+
+.operation .list-item {
+  padding-bottom: 0;
+}
+
+.operation-total {
+  display: grid;
+  text-align: right;
+}
+
+.hint {
+  margin-top: 12px;
+  font-size: 0.85rem;
 }

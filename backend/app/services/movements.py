@@ -6,8 +6,8 @@ import uuid
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, aliased
 
-from app.models import Account, Category, Movement
-from app.schemas.movement import AccountRef, CategoryRef, MovementResponse
+from app.models import Account, Asset, Category, InvestmentOperation, Movement
+from app.schemas.movement import AccountRef, CategoryRef, InvestmentRef, MovementResponse
 
 
 def _account_ref(account: Account) -> AccountRef:
@@ -27,10 +27,12 @@ def find_movements(
     # La tabla cuentas se usa dos veces (origen y destino): aliased le da otro nombre, como AS en SQL
     destination = aliased(Account)
     query = (
-        select(Movement, Account, Category, destination)
+        select(Movement, Account, Category, destination, InvestmentOperation.type, Asset)
         .join(Account, Account.id == Movement.account_id)
         .outerjoin(Category, Category.id == Movement.category_id)
         .outerjoin(destination, destination.id == Movement.destination_account_id)
+        .outerjoin(InvestmentOperation, InvestmentOperation.movement_id == Movement.id)
+        .outerjoin(Asset, Asset.id == InvestmentOperation.asset_id)
         .where(Movement.user_id == user_id)
         .order_by(Movement.date.desc(), Movement.created_at.desc(), Movement.id)
     )
@@ -55,6 +57,7 @@ def find_movements(
             category=CategoryRef(id=category.id, name=category.name) if category else None,
             destination_account=_account_ref(target) if target else None,
             destination_amount=movement.destination_amount,
+            investment=InvestmentRef(asset_id=asset.id, symbol=asset.symbol, type=operation_type) if asset else None,
         )
-        for movement, account, category, target in db.execute(query)
+        for movement, account, category, target, operation_type, asset in db.execute(query)
     ]

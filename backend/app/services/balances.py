@@ -2,6 +2,7 @@
 
 El saldo no se guarda en la base: se calcula como
     saldo inicial + ingresos + ajustes - gastos - transferencias enviadas + transferencias recibidas
+    + ventas de inversiones - compras de inversiones
 Así nunca puede quedar desactualizado respecto de los movimientos.
 """
 
@@ -27,9 +28,12 @@ def get_accounts_with_balance(
     db: Session, user_id: uuid.UUID, account_id: uuid.UUID | None = None
 ) -> list[AccountWithBalance]:
     """Cuentas del usuario con su saldo. Si se pasa account_id, solo esa (o lista vacía)."""
-    # Lo que cada movimiento suma o resta en la cuenta principal (los ajustes ya llevan signo)
+    # Lo que cada movimiento suma o resta en la cuenta principal (ajustes e inversiones ya llevan signo)
     own_effect = case(
-        (Movement.type.in_([MovementType.INCOME, MovementType.ADJUSTMENT]), Movement.amount),
+        (
+            Movement.type.in_([MovementType.INCOME, MovementType.ADJUSTMENT, MovementType.INVESTMENT]),
+            Movement.amount,
+        ),
         else_=-Movement.amount,
     )
     effects = union_all(

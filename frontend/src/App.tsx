@@ -7,16 +7,19 @@ import type { User } from './api/auth.ts'
 import { useAuth, type LockReason } from './auth/AuthContext.ts'
 import { Layout } from './components/Layout.tsx'
 import { AccountsScreen } from './screens/AccountsScreen.tsx'
+import { AssetScreen } from './screens/AssetScreen.tsx'
 import { CategoriesScreen } from './screens/CategoriesScreen.tsx'
 import { ConverterScreen } from './screens/ConverterScreen.tsx'
 import { EditAccountScreen } from './screens/EditAccountScreen.tsx'
 import { EditCategoryScreen } from './screens/EditCategoryScreen.tsx'
 import { EditMovementScreen } from './screens/EditMovementScreen.tsx'
 import { HomeScreen } from './screens/HomeScreen.tsx'
+import { InvestmentsScreen } from './screens/InvestmentsScreen.tsx'
 import { LoginScreen } from './screens/LoginScreen.tsx'
 import { MovementsScreen } from './screens/MovementsScreen.tsx'
 import { NewAccountScreen } from './screens/NewAccountScreen.tsx'
 import { NewMovementScreen } from './screens/NewMovementScreen.tsx'
+import { NewOperationScreen } from './screens/NewOperationScreen.tsx'
 import { RegisterScreen } from './screens/RegisterScreen.tsx'
 import { SettingsScreen } from './screens/SettingsScreen.tsx'
 
@@ -48,6 +51,9 @@ function AppRoutes({ user }: { user: User }) {
         <Route path="/cuentas" element={<AccountsScreen />} />
         <Route path="/cuentas/nueva" element={<NewAccountScreen />} />
         <Route path="/cuentas/:id" element={<EditAccountScreen />} />
+        <Route path="/inversiones" element={<InvestmentsScreen />} />
+        <Route path="/inversiones/nueva" element={<NewOperationScreen />} />
+        <Route path="/inversiones/:id" element={<AssetScreen />} />
         <Route path="/conversor" element={<ConverterScreen />} />
         <Route path="/ajustes" element={<SettingsScreen user={user} />} />
         <Route path="/ajustes/categorias" element={<CategoriesScreen />} />

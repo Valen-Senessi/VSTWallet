@@ -19,7 +19,10 @@ export function MovementsScreen() {
   const accountId = params.get('cuenta')
 
   const [accounts, setAccounts] = useState<Account[]>([])
-  const [movements, setMovements] = useState<Movement[] | null>(null)
+  // Se guarda también a qué mes y cuenta corresponde la lista: si cambió el filtro, la vieja no se muestra
+  const filter = `${month}|${accountId ?? ''}`
+  const [loaded, setLoaded] = useState<{ filter: string; movements: Movement[] } | null>(null)
+  const movements = loaded?.filter === filter ? loaded.movements : null
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0) // se incrementa para reintentar
 
@@ -30,11 +33,11 @@ export function MovementsScreen() {
 
   useEffect(() => {
     let cancelled = false // si se cambia de mes rápido, se ignora la respuesta vieja
-    setMovements(null)
+    setLoaded(null)
     setError(null)
     listMovements(month, accountId)
       .then((data) => {
-        if (!cancelled) setMovements(data)
+        if (!cancelled) setLoaded({ filter, movements: data })
       })
       .catch((err: unknown) => {
         if (!cancelled) setError(errorText(err))
@@ -42,7 +45,7 @@ export function MovementsScreen() {
     return () => {
       cancelled = true
     }
-  }, [month, accountId, attempt])
+  }, [month, accountId, filter, attempt])
 
   const update = useCallback(
     (newMonth: string, newAccountId: string | null) => {
@@ -125,11 +128,12 @@ function MovementItem({ movement, accountId }: { movement: Movement; accountId: 
   const { search } = useLocation()
   const { title, detail } = describe(movement)
   const { text, className } = displayAmount(movement, accountId)
+  const to = movement.investment ? `/inversiones/${movement.investment.asset_id}` : `/movimientos/${movement.id}`
 
   return (
     <li>
       {/* state viaja con la navegación sin aparecer en la URL: sirve para volver al mismo filtro */}
-      <Link to={`/movimientos/${movement.id}`} state={{ search }} className="list-item">
+      <Link to={to} state={{ search }} className="list-item">
         <span className="list-item-text">
           <strong>{title}</strong>
           <small>{detail}</small>
@@ -154,6 +158,10 @@ function describe(movement: Movement): { title: string; detail: string } {
     }
     case 'ajuste':
       return { title: 'Ajuste de saldo', detail: `${account.name}${note}` }
+    case 'inversion': {
+      const action = movement.investment?.type === 'venta' ? 'Venta' : 'Compra'
+      return { title: `${action} de ${movement.investment?.symbol}`, detail: `Inversión · ${account.name}` }
+    }
     default:
       return { title: category?.name ?? '', detail: `${account.name}${note}` }
   }
@@ -174,6 +182,7 @@ function displayAmount(movement: Movement, accountId: string | null): { text: st
     case 'ingreso':
       return incoming(amount, account.currency)
     case 'ajuste':
+    case 'inversion':
       return isNegative(amount)
         ? { text: formatMoney(amount, account.currency), className: '' }
         : incoming(amount, account.currency)

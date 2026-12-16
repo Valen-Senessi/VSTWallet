@@ -27,6 +27,18 @@ class DollarType(StrEnum):
     MEP = "mep"
 
 
+class AssetType(StrEnum):
+    STOCK = "accion"
+    CEDEAR = "cedear"
+    BOND = "bono"
+    CRYPTO = "cripto"
+
+
+class OperationType(StrEnum):
+    BUY = "compra"
+    SELL = "venta"
+
+
 class CategoryType(StrEnum):
     EXPENSE = "gasto"
     INCOME = "ingreso"
@@ -37,6 +49,7 @@ class MovementType(StrEnum):
     INCOME = "ingreso"
     TRANSFER = "transferencia"
     ADJUSTMENT = "ajuste"
+    INVESTMENT = "inversion"
 
 
 class MovementSource(StrEnum):

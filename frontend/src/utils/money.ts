@@ -85,7 +85,8 @@ export function formatMoney(amount: string, currency: Currency): string {
 export function parseAmount(text: string): string | null {
   const clean = text.trim()
 
-  const withThousands = /^(\d{1,3}(?:\.\d{3})+)(?:,(\d{0,2}))?$/.exec(clean)
+  // No puede empezar con cero: "0.005" no es cinco
+  const withThousands = /^([1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d{0,2}))?$/.exec(clean)
   const plain = /^(\d+)(?:[.,](\d{0,2}))?$/.exec(clean)
   const match = withThousands ?? plain
   if (match === null) return null
@@ -93,4 +94,54 @@ export function parseAmount(text: string): string | null {
   const integer = match[1].replaceAll('.', '').replace(/^0+(?=\d)/, '')
   if (integer.length > MAX_INTEGER_DIGITS) return null
   return `${integer}.${(match[2] ?? '').padEnd(2, '0')}`
+}
+
+// --- Cantidades y precios de inversiones: hasta 8 decimales (cripto se compra en fracciones) ---
+
+const PRECISE_DECIMALS = 8
+
+/** "0.5" → 50000000n (unidades de 0,00000001) */
+function toPrecise(value: string): bigint {
+  const [integer, decimals = ''] = value.split('.')
+  return BigInt(integer + decimals.padEnd(PRECISE_DECIMALS, '0'))
+}
+
+/**
+ * Como parseAmount, pero con hasta 8 decimales y sin aceptar cero. "0,00012345" → "0.00012345".
+ * "1.234" sigue siendo mil doscientos treinta y cuatro; "0.005" y "1.2345" se leen como decimales.
+ */
+export function parseQuantity(text: string): string | null {
+  const clean = text.trim()
+  const withThousands = /^([1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d{0,8}))?$/.exec(clean)
+  const plain = /^(\d+)(?:[.,](\d{0,8}))?$/.exec(clean)
+  const match = withThousands ?? plain
+  if (match === null) return null
+
+  const integer = match[1].replaceAll('.', '').replace(/^0+(?=\d)/, '')
+  const decimals = match[2] ?? ''
+  if (integer.length > MAX_INTEGER_DIGITS) return null
+  if (/^0*$/.test(integer + decimals)) return null
+  return decimals === '' ? integer : `${integer}.${decimals}`
+}
+
+/** "1234.50000000" → "1.234,5" */
+export function formatQuantity(value: string): string {
+  const [integer, decimals = ''] = value.split('.')
+  const trimmed = decimals.replace(/0+$/, '')
+  const grouped = integer.replace(/\B(?=(\d{3})+$)/g, '.')
+  return trimmed === '' ? grouped : `${grouped},${trimmed}`
+}
+
+/** Precio de un activo: con 2 decimales, salvo que valga menos de 1 (SHIB: "US$ 0,00000313"). */
+export function formatPrice(value: string, currency: Currency): string {
+  if (toPrecise(value) < 10n ** BigInt(PRECISE_DECIMALS)) {
+    return `${SYMBOLS[currency]}\u00a0${formatQuantity(value)}`
+  }
+  return formatMoney(fromCents(divideRounding(toPrecise(value), 10n ** 6n)), currency)
+}
+
+/** Cantidad × precio, redondeado a centavos. `units` es a cuántas unidades corresponde el precio. */
+export function grossAmount(quantity: string, price: string, units: bigint): string {
+  // Cada factor tiene 8 decimales: el producto tiene 16, y para llegar a centavos sobran 14
+  return fromCents(divideRounding(toPrecise(quantity) * toPrecise(price), 10n ** 14n * units))
 }

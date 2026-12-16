@@ -3,7 +3,7 @@
 // Un hook propio es una función que usa otros hooks (useState, useEffect) para reutilizar
 // esa lógica en varios componentes. Por convención, su nombre empieza con "use".
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { errorText } from '../api/client.ts'
 
 export type FetchResult<T> = {
@@ -15,8 +15,9 @@ export type FetchResult<T> = {
  * `load` tiene que ser siempre la misma función (por ejemplo, listAccounts): si se escribiera
  * una nueva en cada render, el pedido se repetiría sin parar.
  */
-export function useFetch<T>(load: () => Promise<T>): FetchResult<T> {
+export function useFetch<T>(load: () => Promise<T>): FetchResult<T> & { reload: () => void } {
   const [result, setResult] = useState<FetchResult<T>>({ data: null, error: null })
+  const [attempt, setAttempt] = useState(0) // se incrementa para volver a pedir
 
   useEffect(() => {
     let cancelled = false
@@ -30,7 +31,8 @@ export function useFetch<T>(load: () => Promise<T>): FetchResult<T> {
     return () => {
       cancelled = true
     }
-  }, [load])
+  }, [load, attempt])
 
-  return result
+  const reload = useCallback(() => setAttempt((n) => n + 1), [])
+  return { ...result, reload }
 }

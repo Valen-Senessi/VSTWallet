@@ -18,7 +18,7 @@ OR (tipo = 'transferencia'
     AND monto > 0 AND categoria_id IS NULL
     AND cuenta_destino_id IS NOT NULL AND cuenta_destino_id <> cuenta_id
     AND monto_destino > 0)
-OR (tipo = 'ajuste'
+OR (tipo IN ('ajuste', 'inversion')
     AND monto <> 0 AND categoria_id IS NULL
     AND cuenta_destino_id IS NULL AND monto_destino IS NULL)
 """
@@ -44,7 +44,7 @@ class Movement(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         "cuenta_id", ForeignKey("cuentas.id", ondelete="RESTRICT"), index=True
     )
     # Positivo en gastos, ingresos y transferencias (el tipo dice si entra o sale).
-    # En ajustes lleva signo: positivo suma al saldo, negativo resta.
+    # En ajustes e inversiones lleva signo: positivo suma al saldo, negativo resta.
     amount: Mapped[Decimal] = mapped_column("monto", Numeric(14, 2))
 
     category_id: Mapped[uuid.UUID | None] = mapped_column(

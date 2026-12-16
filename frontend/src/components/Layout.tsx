@@ -37,6 +37,9 @@ export function Layout() {
         <Tab to="/cuentas" label="Cuentas">
           <path d="M3 6.5h18v12H3zM3 10.5h18M7 15h3" />
         </Tab>
+        <Tab to="/inversiones" label="Inversiones">
+          <path d="M4 19h16M5 15l4.5-5 3.5 3 6-7m-4.5 0H19v4.5" />
+        </Tab>
         <Tab to="/ajustes" label="Ajustes">
           <path d="M4 7h9m4 0h3M4 17h3m4 0h9M15 4.5v5M9 14.5v5" />
         </Tab>

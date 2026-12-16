@@ -1,7 +1,7 @@
 // /movimientos/:id — editar o borrar un movimiento.
 
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { errorText } from '../api/client.ts'
 import { deleteMovement, getMovement, updateMovement, type Movement } from '../api/movements.ts'
 import { MovementForm } from '../components/MovementForm.tsx'
@@ -45,6 +45,9 @@ export function EditMovementScreen() {
       setWorking(false)
     }
   }
+
+  // Las compras y ventas se ven y se borran desde su activo
+  if (movement?.investment) return <Navigate to={`/inversiones/${movement.investment.asset_id}`} replace />
 
   return (
     <>

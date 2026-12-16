@@ -8,9 +8,10 @@ from sqlalchemy.orm import Session
 
 from app.dates import Month, month_range
 from app.deps import CurrentUser, DbSession
-from app.models import Account, Category, Movement
+from app.models import Category, Movement
 from app.models.enums import MovementType
 from app.schemas.movement import MovementInput, MovementResponse
+from app.services.accounts import get_usable_account
 from app.services.movements import find_movements
 
 router = APIRouter(prefix="/movimientos", tags=["movimientos"])
@@ -27,27 +28,21 @@ def _get_own_movement(db: Session, user_id: uuid.UUID, movement_id: uuid.UUID) -
     return movement
 
 
-def _get_usable_account(
-    db: Session, user_id: uuid.UUID, account_id: uuid.UUID, already_used: set[uuid.UUID | None]
-) -> Account:
-    """La cuenta tiene que ser del usuario y no estar archivada (salvo que el movimiento ya la usara)."""
-    account = db.scalar(select(Account).where(Account.id == account_id, Account.user_id == user_id))
-    if account is None:
-        raise _invalid("No se encontró la cuenta")
-    if account.archived and account.id not in already_used:
-        raise _invalid(f'La cuenta "{account.name}" está archivada')
-    return account
+def _reject_investment(movement: Movement) -> None:
+    """El movimiento de una compra o venta depende de la operación: se borra junto con ella."""
+    if movement.type == MovementType.INVESTMENT:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Las compras y ventas se administran desde Inversiones")
 
 
 def _apply(db: Session, user_id: uuid.UUID, movement: Movement, data: MovementInput) -> None:
     """Valida los datos contra la base y los copia al movimiento."""
     used_accounts = {movement.account_id, movement.destination_account_id}
-    account = _get_usable_account(db, user_id, data.account_id, used_accounts)
+    account = get_usable_account(db, user_id, data.account_id, used_accounts)
     destination_amount = None
 
     if data.type == MovementType.TRANSFER:
         assert data.destination_account_id is not None  # ya lo validó el esquema
-        destination = _get_usable_account(db, user_id, data.destination_account_id, used_accounts)
+        destination = get_usable_account(db, user_id, data.destination_account_id, used_accounts)
         destination_amount = data.destination_amount
         if destination.currency == account.currency:
             # Misma moneda: entra exactamente lo que sale
@@ -103,6 +98,7 @@ def update_movement(
     movement_id: uuid.UUID, data: MovementInput, user: CurrentUser, db: DbSession
 ) -> MovementResponse:
     movement = _get_own_movement(db, user.id, movement_id)
+    _reject_investment(movement)
     if movement.type == MovementType.ADJUSTMENT:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Los ajustes no se editan: borralo y volvé a ajustar el saldo de la cuenta"
@@ -114,5 +110,7 @@ def update_movement(
 
 @router.delete("/{movement_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_movement(movement_id: uuid.UUID, user: CurrentUser, db: DbSession) -> None:
-    db.delete(_get_own_movement(db, user.id, movement_id))
+    movement = _get_own_movement(db, user.id, movement_id)
+    _reject_investment(movement)
+    db.delete(movement)
     db.commit()

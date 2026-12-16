@@ -2,22 +2,24 @@
 
 import type { Currency } from './accounts.ts'
 import { apiFetch } from './client.ts'
+import type { OperationType } from './investments.ts'
 
-/** Los tipos que carga el usuario. Los ajustes los genera "ajustar saldo". */
+/** Los tipos que se cargan desde Movimientos. Los demás salen de "ajustar saldo" y de Inversiones. */
 export type EditableMovementType = 'gasto' | 'ingreso' | 'transferencia'
 
 type AccountRef = { id: string; name: string; currency: Currency }
 
 export type Movement = {
   id: string
-  type: EditableMovementType | 'ajuste'
+  type: EditableMovementType | 'ajuste' | 'inversion'
   date: string // "2026-12-15"
-  amount: string // positivo, salvo en ajustes (llevan signo)
+  amount: string // positivo, salvo en ajustes e inversiones (llevan signo)
   description: string | null
   account: AccountRef
   category: { id: string; name: string } | null
   destination_account: AccountRef | null
   destination_amount: string | null
+  investment: { asset_id: string; symbol: string; type: OperationType } | null
 }
 
 export type MovementData = {

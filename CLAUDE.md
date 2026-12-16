@@ -154,9 +154,9 @@ VSTWallet/
    - 6d resumen mensual en Inicio (publicado). Con esto se completa la versión 1.
 7. Cotización del dólar:
    - 7a oficial, blue y MEP en Inicio (publicado)
-   - 7b total estimado en una sola moneda (pesos o dólares) en Inicio + conversor en `/conversor` (código terminado)
+   - 7b total estimado en una sola moneda (pesos o dólares) en Inicio + conversor en `/conversor` (publicado)
 8. Inversiones (acciones, CEDEARs, bonos y cripto):
-   - 8a registrar compras y ventas
+   - 8a registrar compras y ventas, pestaña Inversiones (código terminado el 2026-12-15)
    - 8b precios actuales, valor de la cartera, ganancia o pérdida en plata y en %
    - 8c sumar las inversiones al total de Inicio
 
@@ -171,6 +171,18 @@ VSTWallet/
 - Cotización del dólar: DolarApi (gratis, sin clave; hay que citar la fuente). La consulta el backend, como mucho una
   vez por hora, y guarda la última en `cotizaciones_dolar` (compartida por todos). Si falla, se muestra la última
   conocida con aviso, y no se reintenta por 5 minutos.
+- **Ganancia en dólares** con precio promedio ponderado (`services/positions.py`), comisiones incluidas. Las operaciones
+  en pesos se pasan a dólares al MEP venta de su fecha, que se guarda en la operación. MEP histórico: ArgentinaDatos
+  (desde el 29/10/2018; para compras en pesos anteriores, cargarlas como tenencia previa en dólares).
+- Tabla `operaciones_inversion`: cantidad y precio `NUMERIC(20,8)`. Los bonos cotizan cada 100 nominales. No se editan:
+  se borran y se cargan de nuevo. Nunca se puede haber vendido más de lo que se tenía en esa fecha.
+- Cada operación con cuenta genera un movimiento de tipo `inversion` (con signo, como los ajustes); no cuenta en el
+  resumen y se borra solo desde Inversiones.
+- Tabla `activos`: catálogo compartido, renovado una vez por día. data912 lista también las versiones en dólares de cada
+  papel (AAPLD, AAPLC): se filtran por letra final y precio en `services/data912.py`. Cripto: lista fija en
+  `services/cryptos.py`.
+- Alembic no detecta cambios en los CHECK: si se agrega un valor a un enum, escribir esa parte de la migración a mano
+  (ver la migración `inversiones`).
 - Precios (probados el 2026-12-15, sin clave): data912 para acciones, CEDEARs y bonos (proyecto personal, sin
   garantías: aislarlo para poder reemplazarlo); CoinGecko para cripto (citar la fuente; sin clave unas 5 consultas por
   minuto y no recomendado para producción: evaluar una clave).

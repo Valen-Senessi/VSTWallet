@@ -49,3 +49,10 @@ export function formatMonth(month: string): string {
 export function formatDay(day: string): string {
   return capitalize(dayFormatter.format(new Date(`${day}T00:00:00Z`)))
 }
+
+const shortFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** "2026-12-15" → "15 dic 2026" */
+export function formatShortDate(day: string): string {
+  return shortFormatter.format(new Date(`${day}T00:00:00Z`))
+}

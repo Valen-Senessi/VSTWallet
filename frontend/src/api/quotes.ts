@@ -4,6 +4,8 @@ import { apiFetch } from './client.ts'
 
 export type DollarType = 'oficial' | 'blue' | 'mep'
 
+export const DOLLAR_LABELS: Record<DollarType, string> = { oficial: 'Oficial', blue: 'Blue', mep: 'MEP' }
+
 export type DollarQuote = {
   type: DollarType
   buy: string // lo que te pagan por un dólar

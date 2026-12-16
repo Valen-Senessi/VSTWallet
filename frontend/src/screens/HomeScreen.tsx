@@ -1,8 +1,9 @@
-// Pestaña Inicio: resumen del mes (ingresos, gastos y gráfico por categoría), dólar y saldo de las cuentas.
+// Pestaña Inicio: resumen del mes (ingresos, gastos y gráfico por categoría), total, dólar y saldo de las cuentas.
 
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CURRENCY_LABELS, listAccounts, type Account } from '../api/accounts.ts'
+import { getDollarQuotes } from '../api/quotes.ts'
 import type { User } from '../api/auth.ts'
 import { errorText } from '../api/client.ts'
 import { getSummary, type CurrencySummary, type MonthlySummary } from '../api/summary.ts'
@@ -11,13 +12,20 @@ import { CategoryChart } from '../components/CategoryChart.tsx'
 import { DollarCard } from '../components/DollarCard.tsx'
 import { MonthNav } from '../components/MonthNav.tsx'
 import { PasskeyOffer } from '../components/PasskeyOffer.tsx'
+import { TotalCard } from '../components/TotalCard.tsx'
 import { isMonth, monthOf, today } from '../utils/dates.ts'
 import { formatMoney, subtractAmounts } from '../utils/money.ts'
+import { useFetch } from '../utils/useFetch.ts'
 
 export function HomeScreen({ user }: { user: User }) {
   const [params, setParams] = useSearchParams()
   const monthParam = params.get('mes')
   const month = isMonth(monthParam) ? monthParam : monthOf(today())
+
+  // Se piden acá una sola vez y se pasan a las tarjetas que los necesitan
+  const accounts = useFetch(listAccounts)
+  const quotes = useFetch(getDollarQuotes)
+  const activeAccounts = accounts.data?.filter((account) => !account.archived)
 
   return (
     <>
@@ -27,10 +35,12 @@ export function HomeScreen({ user }: { user: User }) {
 
       <PasskeyOffer userId={user.id} />
 
+      {activeAccounts && activeAccounts.length > 0 && <TotalCard accounts={activeAccounts} quotes={quotes} />}
+
       <MonthNav month={month} onChange={(newMonth) => setParams({ mes: newMonth }, { replace: true })} />
       <MonthSummary month={month} />
-      <DollarCard />
-      <AccountBalances />
+      <DollarCard quotes={quotes} />
+      <AccountBalances accounts={activeAccounts} error={accounts.error} />
     </>
   )
 }
@@ -110,27 +120,10 @@ function CurrencyCard({ summary }: { summary: CurrencySummary }) {
   )
 }
 
-// Los saldos son los de hoy: no cambian con el mes elegido, por eso van en un componente aparte
-function AccountBalances() {
-  const [accounts, setAccounts] = useState<Account[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    listAccounts()
-      .then((data) => {
-        if (!cancelled) setAccounts(data.filter((account) => !account.archived))
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(errorText(err))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
+// Los saldos son los de hoy: no cambian con el mes elegido
+function AccountBalances({ accounts, error }: { accounts: Account[] | undefined; error: string | null }) {
   if (error) return <p className="notice status-error" role="alert">{error}</p>
-  if (accounts === null) return null
+  if (accounts === undefined) return null
 
   if (accounts.length === 0) {
     return (

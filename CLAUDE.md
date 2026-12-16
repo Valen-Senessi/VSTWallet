@@ -153,8 +153,8 @@ VSTWallet/
    - 6c categorías (ver, crear, renombrar, archivar, borrar) en Ajustes → Categorías (publicado)
    - 6d resumen mensual en Inicio (publicado). Con esto se completa la versión 1.
 7. Cotización del dólar:
-   - 7a oficial, blue y MEP en Inicio (código terminado el 2026-12-15)
-   - 7b total estimado en una sola moneda (pesos o dólares) + conversor
+   - 7a oficial, blue y MEP en Inicio (publicado)
+   - 7b total estimado en una sola moneda (pesos o dólares) en Inicio + conversor en `/conversor` (código terminado)
 8. Inversiones (acciones, CEDEARs, bonos y cripto):
    - 8a registrar compras y ventas
    - 8b precios actuales, valor de la cartera, ganancia o pérdida en plata y en %
@@ -162,6 +162,10 @@ VSTWallet/
 
 ### Decisiones de los pasos 7 y 8 (confirmadas por el usuario el 2026-12-15)
 - El total en una sola moneda se calcula con el dólar **MEP** (la idea es que se pueda cambiar en Ajustes).
+- Conversión: los dólares que se tienen se valúan al precio de compra (lo que pagan por ellos) y los que se deben,
+  al de venta. Con los pesos, al revés. Por eso el total en pesos y en dólares no coinciden por una única cotización.
+- El total se calcula en el frontend (`TotalCard.tsx`), sin cuentas archivadas. La moneda elegida se recuerda en
+  `localStorage` (`vst.totalCurrency`). Elegir otro dólar en Ajustes todavía no está hecho.
 - Comprar una inversión **descuenta de la cuenta** con la que se paga, sin contar como gasto. Lo que ya se tenía de
   antes se carga sin descontar.
 - Cotización del dólar: DolarApi (gratis, sin clave; hay que citar la fuente). La consulta el backend, como mucho una

@@ -1,11 +1,9 @@
 // Tarjeta con la cotización del dólar: oficial, blue y MEP.
 
-import { useEffect, useState } from 'react'
-import { errorText } from '../api/client.ts'
-import { getDollarQuotes, type DollarQuotes, type DollarType } from '../api/quotes.ts'
+import { Link } from 'react-router'
+import { DOLLAR_LABELS, type DollarQuotes } from '../api/quotes.ts'
 import { formatMoney } from '../utils/money.ts'
-
-const LABELS: Record<DollarType, string> = { oficial: 'Oficial', blue: 'Blue', mep: 'MEP' }
+import type { FetchResult } from '../utils/useFetch.ts'
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', {
   day: 'numeric',
@@ -16,27 +14,15 @@ const dateFormatter = new Intl.DateTimeFormat('es-AR', {
   timeZone: 'America/Buenos_Aires',
 })
 
-export function DollarCard() {
-  const [data, setData] = useState<DollarQuotes | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    getDollarQuotes()
-      .then((quotes) => {
-        if (!cancelled) setData(quotes)
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(errorText(err))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
+export function DollarCard({ quotes: { data, error } }: { quotes: FetchResult<DollarQuotes> }) {
   return (
     <section className="card">
-      <h2>Dólar hoy</h2>
+      <div className="total-header">
+        <h2>Dólar hoy</h2>
+        <Link to="/conversor" className="link-button">
+          Convertir
+        </Link>
+      </div>
       {error && <p className="status">{error}</p>}
       {data === null && !error && <p className="status">Cargando…</p>}
       {data !== null && (
@@ -54,7 +40,7 @@ export function DollarCard() {
               {data.quotes.map((quote) => (
                 <tr key={quote.type}>
                   <th scope="row">
-                    {LABELS[quote.type]}
+                    {DOLLAR_LABELS[quote.type]}
                     <small>{dateFormatter.format(new Date(quote.quoted_at))}</small>
                   </th>
                   <td className="amount">{formatMoney(quote.buy, 'ARS')}</td>

@@ -32,6 +32,22 @@ export function subtractAmounts(a: string, b: string): string {
   return fromCents(toCents(a) - toCents(b))
 }
 
+/** División entera redondeando al más cercano (BigInt por sí solo descarta los decimales). */
+function divideRounding(dividend: bigint, divisor: bigint): bigint {
+  const half = divisor / 2n
+  return (dividend < 0n ? dividend - half : dividend + half) / divisor
+}
+
+/** Dólares → pesos. `rate` son los pesos por dólar ("1649.20"). */
+export function toPesos(dollars: string, rate: string): string {
+  return fromCents(divideRounding(toCents(dollars) * toCents(rate), 100n))
+}
+
+/** Pesos → dólares. */
+export function toDollars(pesos: string, rate: string): string {
+  return fromCents(divideRounding(toCents(pesos) * 100n, toCents(rate)))
+}
+
 /** Proporción entre dos montos positivos (0 a 1). Es un float: solo para dibujar y mostrar porcentajes. */
 export function ratio(part: string, whole: string): number {
   return Number(toCents(part)) / Number(toCents(whole))

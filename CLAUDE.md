@@ -149,8 +149,8 @@ VSTWallet/
 5. Face ID con passkeys
 6. Resto de la v1:
    - 6a navegación + cuentas (publicado el 2026-12-15)
-   - 6b movimientos (alta, edición, borrado, lista, ajustar saldo) + botón flotante "+" (código terminado el 2026-12-15)
-   - 6c categorías (ver, crear, renombrar, archivar)
+   - 6b movimientos (alta, edición, borrado, lista, ajustar saldo) + botón flotante "+" (publicado, probado en el iPhone)
+   - 6c categorías (ver, crear, renombrar, archivar, borrar) en Ajustes → Categorías (código terminado el 2026-12-15)
    - 6d resumen mensual (en Inicio)
 
 ### Decisiones del paso 6
@@ -164,6 +164,7 @@ VSTWallet/
 - Transferencias en la misma moneda: entra lo mismo que sale. Entre monedas distintas, el monto que entra es obligatorio.
 - La lista se pide por mes (`GET /api/movimientos?mes=AAAA-MM&cuenta_id=`); el mes y el filtro viven en la URL.
 - Cuentas y categorías archivadas no se pueden usar en movimientos nuevos, pero sí se conservan al editar uno que ya las tenía.
+- Categorías: el tipo (gasto/ingreso) no se puede cambiar. Con movimientos se archivan; sin movimientos se pueden borrar.
 - Gráfico por categoría: barras horizontales en CSS, sin librería.
 
 ## Versión 1 (alcance acordado)

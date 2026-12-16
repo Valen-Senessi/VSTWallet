@@ -498,3 +498,20 @@ input[type='date'] {
 input[type='date']::-webkit-date-and-time-value {
   text-align: left;
 }
+
+/* Categorías */
+.new-category {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.new-category button {
+  width: auto;
+  padding: 0 16px;
+}
+
+.new-category .form-error {
+  grid-column: 1 / -1;
+}

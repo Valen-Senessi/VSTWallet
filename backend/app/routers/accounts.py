@@ -14,6 +14,7 @@ from app.models.enums import MovementSource, MovementType
 from app.schemas.account import AccountCreate, AccountResponse, AccountUpdate
 from app.schemas.movement import BalanceAdjustment
 from app.services.balances import AccountWithBalance, get_accounts_with_balance
+from app.services.commits import commit_or_conflict
 
 router = APIRouter(prefix="/cuentas", tags=["cuentas"])
 
@@ -41,15 +42,9 @@ def _get_own_account(db: Session, user_id: uuid.UUID, account_id: uuid.UUID) -> 
 
 
 def _commit_checking_name(db: Session) -> None:
-    try:
-        db.commit()
-    except IntegrityError as exc:
-        db.rollback()
-        if getattr(getattr(exc.orig, "diag", None), "constraint_name", None) == "uq_cuentas_usuario_id_nombre":
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "Ya tenés una cuenta con ese nombre (puede estar archivada)"
-            ) from exc
-        raise
+    commit_or_conflict(
+        db, "uq_cuentas_usuario_id_nombre", "Ya tenés una cuenta con ese nombre (puede estar archivada)"
+    )
 
 
 @router.get("", response_model=list[AccountResponse])

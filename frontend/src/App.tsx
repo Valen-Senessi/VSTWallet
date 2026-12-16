@@ -7,7 +7,9 @@ import type { User } from './api/auth.ts'
 import { useAuth, type LockReason } from './auth/AuthContext.ts'
 import { Layout } from './components/Layout.tsx'
 import { AccountsScreen } from './screens/AccountsScreen.tsx'
+import { CategoriesScreen } from './screens/CategoriesScreen.tsx'
 import { EditAccountScreen } from './screens/EditAccountScreen.tsx'
+import { EditCategoryScreen } from './screens/EditCategoryScreen.tsx'
 import { EditMovementScreen } from './screens/EditMovementScreen.tsx'
 import { HomeScreen } from './screens/HomeScreen.tsx'
 import { LoginScreen } from './screens/LoginScreen.tsx'
@@ -46,6 +48,8 @@ function AppRoutes({ user }: { user: User }) {
         <Route path="/cuentas/nueva" element={<NewAccountScreen />} />
         <Route path="/cuentas/:id" element={<EditAccountScreen />} />
         <Route path="/ajustes" element={<SettingsScreen user={user} />} />
+        <Route path="/ajustes/categorias" element={<CategoriesScreen />} />
+        <Route path="/ajustes/categorias/:id" element={<EditCategoryScreen />} />
         {/* Cualquier otra URL vuelve al inicio */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

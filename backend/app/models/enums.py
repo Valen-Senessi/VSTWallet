@@ -21,6 +21,12 @@ class Currency(StrEnum):
     USD = "USD"
 
 
+class DollarType(StrEnum):
+    OFFICIAL = "oficial"
+    BLUE = "blue"
+    MEP = "mep"
+
+
 class CategoryType(StrEnum):
     EXPENSE = "gasto"
     INCOME = "ingreso"

@@ -1,4 +1,4 @@
-// Pestaña Inicio: resumen del mes (ingresos, gastos y gráfico por categoría) y saldo de las cuentas.
+// Pestaña Inicio: resumen del mes (ingresos, gastos y gráfico por categoría), dólar y saldo de las cuentas.
 
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -8,6 +8,7 @@ import { errorText } from '../api/client.ts'
 import { getSummary, type CurrencySummary, type MonthlySummary } from '../api/summary.ts'
 import { AccountList, Balance } from '../components/AccountList.tsx'
 import { CategoryChart } from '../components/CategoryChart.tsx'
+import { DollarCard } from '../components/DollarCard.tsx'
 import { MonthNav } from '../components/MonthNav.tsx'
 import { PasskeyOffer } from '../components/PasskeyOffer.tsx'
 import { isMonth, monthOf, today } from '../utils/dates.ts'
@@ -28,6 +29,7 @@ export function HomeScreen({ user }: { user: User }) {
 
       <MonthNav month={month} onChange={(newMonth) => setParams({ mes: newMonth }, { replace: true })} />
       <MonthSummary month={month} />
+      <DollarCard />
       <AccountBalances />
     </>
   )

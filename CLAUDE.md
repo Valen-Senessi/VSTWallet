@@ -151,7 +151,25 @@ VSTWallet/
    - 6a navegación + cuentas (publicado el 2026-12-15)
    - 6b movimientos (alta, edición, borrado, lista, ajustar saldo) + botón flotante "+" (publicado, probado en el iPhone)
    - 6c categorías (ver, crear, renombrar, archivar, borrar) en Ajustes → Categorías (publicado)
-   - 6d resumen mensual en Inicio (código terminado el 2026-12-15). Con esto se completa la versión 1.
+   - 6d resumen mensual en Inicio (publicado). Con esto se completa la versión 1.
+7. Cotización del dólar:
+   - 7a oficial, blue y MEP en Inicio (código terminado el 2026-12-15)
+   - 7b total estimado en una sola moneda (pesos o dólares) + conversor
+8. Inversiones (acciones, CEDEARs, bonos y cripto):
+   - 8a registrar compras y ventas
+   - 8b precios actuales, valor de la cartera, ganancia o pérdida en plata y en %
+   - 8c sumar las inversiones al total de Inicio
+
+### Decisiones de los pasos 7 y 8 (confirmadas por el usuario el 2026-12-15)
+- El total en una sola moneda se calcula con el dólar **MEP** (la idea es que se pueda cambiar en Ajustes).
+- Comprar una inversión **descuenta de la cuenta** con la que se paga, sin contar como gasto. Lo que ya se tenía de
+  antes se carga sin descontar.
+- Cotización del dólar: DolarApi (gratis, sin clave; hay que citar la fuente). La consulta el backend, como mucho una
+  vez por hora, y guarda la última en `cotizaciones_dolar` (compartida por todos). Si falla, se muestra la última
+  conocida con aviso, y no se reintenta por 5 minutos.
+- Precios (probados el 2026-12-15, sin clave): data912 para acciones, CEDEARs y bonos (proyecto personal, sin
+  garantías: aislarlo para poder reemplazarlo); CoinGecko para cripto (citar la fuente; sin clave unas 5 consultas por
+  minuto y no recomendado para producción: evaluar una clave).
 
 ### Decisiones del paso 6
 - React Router (`react-router` 8, requiere Node 22.22+). Barra de pestañas: Inicio / Movimientos / Cuentas / Ajustes.
@@ -192,6 +210,8 @@ VSTWallet/
 - Cartera: activo, cantidad, precio de compra → valor actual, ganancia o pérdida en % y en dinero
 
 **Calculadoras**
+- Simulador de inversiones (pedido el 2026-12-15): con la plata que hay en las cuentas, simular compras (ej.: cuántos
+  CEDEARs alcanzan) y proyectar resultados con IA. Diseño [PENDIENTE]
 - Conversor de monedas con cotización en vivo
 - Interés compuesto y plazo fijo
 - Cuotas vs. contado, considerando la inflación

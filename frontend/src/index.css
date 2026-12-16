@@ -564,3 +564,42 @@ input[type='date']::-webkit-date-and-time-value {
   border-radius: 0 4px 4px 0;
   background: var(--chart);
 }
+
+/* Cotizaciones */
+.quotes {
+  width: 100%;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+}
+
+.quotes th,
+.quotes td {
+  padding: 8px 0 8px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.quotes thead th {
+  padding-top: 0;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.quotes tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.quotes tbody th {
+  padding-left: 0;
+  text-align: left;
+}
+
+.quotes tbody th small {
+  display: block;
+  font-weight: 400;
+}
+
+small a {
+  color: inherit;
+}

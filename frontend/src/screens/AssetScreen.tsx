@@ -11,8 +11,10 @@ import {
   type Operation,
   type Position,
 } from '../api/investments.ts'
+import { Gain } from '../components/Gain.tsx'
+import { PriceNote } from '../components/PriceNote.tsx'
 import { formatShortDate } from '../utils/dates.ts'
-import { formatMoney, formatPrice, formatQuantity, isNegative, toCents } from '../utils/money.ts'
+import { formatMoney, formatPrice, formatQuantity, toCents } from '../utils/money.ts'
 import { useFetch } from '../utils/useFetch.ts'
 
 export function AssetScreen() {
@@ -74,7 +76,7 @@ export function AssetScreen() {
 }
 
 function PositionHeader({ position }: { position: Position }) {
-  const { asset, quantity, average_price_usd, cost_usd, realized_gain_usd } = position
+  const { asset, quantity, average_price_usd, cost_usd, realized_gain_usd, valuation } = position
   const hasUnits = quantity !== '0'
   const gain = toCents(realized_gain_usd)
 
@@ -94,6 +96,14 @@ function PositionHeader({ position }: { position: Position }) {
             <dt>{asset.type === 'bono' ? 'Nominales' : 'Cantidad'}</dt>
             <dd className="amount">{formatQuantity(quantity)}</dd>
           </div>
+          {hasUnits && (
+            <div>
+              <dt>Precio actual{asset.type === 'bono' && ' (cada 100)'}</dt>
+              <dd className="amount">
+                {valuation !== null ? formatPrice(valuation.price, valuation.currency) : 'Sin precio'}
+              </dd>
+            </div>
+          )}
           {average_price_usd !== null && (
             <div>
               <dt>Precio promedio{asset.type === 'bono' && ' (cada 100)'}</dt>
@@ -106,12 +116,28 @@ function PositionHeader({ position }: { position: Position }) {
               <dd className="amount">{formatMoney(cost_usd, 'USD')}</dd>
             </div>
           )}
+          {valuation !== null && (
+            <div>
+              <dt>Valor actual</dt>
+              <dd className="amount operation-total">
+                {valuation.value_usd !== null && <strong>{formatMoney(valuation.value_usd, 'USD')}</strong>}
+                {valuation.value_ars !== null && <small>{formatMoney(valuation.value_ars, 'ARS')}</small>}
+              </dd>
+            </div>
+          )}
+          {valuation !== null && valuation.gain_usd !== null && (
+            <div>
+              <dt>{toCents(valuation.gain_usd) < 0n ? 'Pérdida' : 'Ganancia'}</dt>
+              <dd>
+                <Gain amount={valuation.gain_usd} percent={valuation.gain_percent} />
+              </dd>
+            </div>
+          )}
           {gain !== 0n && (
             <div>
               <dt>{gain > 0n ? 'Ganancia' : 'Pérdida'} de lo vendido</dt>
-              <dd className={`amount ${isNegative(realized_gain_usd) ? 'bad' : 'ok'}`}>
-                {gain > 0n && '+'}
-                {formatMoney(realized_gain_usd, 'USD')}
+              <dd>
+                <Gain amount={realized_gain_usd} />
               </dd>
             </div>
           )}
@@ -128,6 +154,7 @@ function PositionHeader({ position }: { position: Position }) {
           )}
         </div>
       </section>
+      <PriceNote positions={[position]} />
     </>
   )
 }

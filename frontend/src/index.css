@@ -722,3 +722,24 @@ small a {
   margin-top: 12px;
   font-size: 0.85rem;
 }
+
+.portfolio {
+  margin-bottom: 16px;
+}
+
+.portfolio .status {
+  margin: 0;
+}
+
+.portfolio .status-list {
+  margin: 12px 0 0;
+}
+
+.portfolio .status-list + small {
+  display: block;
+  margin-top: 12px;
+}
+
+.price-note {
+  margin-top: 12px;
+}

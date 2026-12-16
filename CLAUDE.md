@@ -156,8 +156,8 @@ VSTWallet/
    - 7a oficial, blue y MEP en Inicio (publicado)
    - 7b total estimado en una sola moneda (pesos o dólares) en Inicio + conversor en `/conversor` (publicado)
 8. Inversiones (acciones, CEDEARs, bonos y cripto):
-   - 8a registrar compras y ventas, pestaña Inversiones (código terminado el 2026-12-15)
-   - 8b precios actuales, valor de la cartera, ganancia o pérdida en plata y en %
+   - 8a registrar compras y ventas, pestaña Inversiones (publicado)
+   - 8b precios actuales, valor de la cartera, ganancia o pérdida en plata y en % (código terminado el 2026-12-15)
    - 8c sumar las inversiones al total de Inicio
 
 ### Decisiones de los pasos 7 y 8 (confirmadas por el usuario el 2026-12-15)
@@ -184,8 +184,15 @@ VSTWallet/
 - Alembic no detecta cambios en los CHECK: si se agrega un valor a un enum, escribir esa parte de la migración a mano
   (ver la migración `inversiones`).
 - Precios (probados el 2026-12-15, sin clave): data912 para acciones, CEDEARs y bonos (proyecto personal, sin
-  garantías: aislarlo para poder reemplazarlo); CoinGecko para cripto (citar la fuente; sin clave unas 5 consultas por
-  minuto y no recomendado para producción: evaluar una clave).
+  garantías: aislarlo para poder reemplazarlo); CoinGecko para cripto (citar la fuente; sin clave, límite bajo
+  compartido por IP). `COINGECKO_API_KEY` es opcional: clave gratuita del plan Demo.
+- Los precios se guardan en `activos` (`precio`, `precio_en`), compartidos por todos. Cripto en dólares, el resto en pesos.
+  Se renuevan al abrir Inversiones si tienen más de 15 minutos, solo de los tipos que el usuario tiene
+  (`services/assets.py`). Si la fuente falla queda el último precio (con aviso después de 1 hora) y no se reintenta por
+  5 minutos.
+- Valor actual (`services/valuation.py`): pesos → dólares al MEP **venta**, igual que el costo, para que la ganancia dé
+  cero si nada se movió; dólares → pesos al MEP compra. Sin comisiones de venta.
+- Los activos sin precio se muestran como "Sin precio" y no se cuentan en los totales de la cartera.
 
 ### Decisiones del paso 6
 - React Router (`react-router` 8, requiere Node 22.22+). Barra de pestañas: Inicio / Movimientos / Cuentas / Ajustes.

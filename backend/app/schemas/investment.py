@@ -64,6 +64,19 @@ class OperationInput(BaseModel):
         return self
 
 
+class ValuationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    price: PreciseOut
+    currency: Currency
+    price_at: dt.datetime
+    outdated: bool
+    value_ars: MoneyOut | None
+    value_usd: MoneyOut | None
+    gain_usd: MoneyOut | None
+    gain_percent: MoneyOut | None
+
+
 class PositionResponse(BaseModel):
     asset: AssetResponse
     quantity: PreciseOut
@@ -71,6 +84,8 @@ class PositionResponse(BaseModel):
     average_price_usd: PreciseOut | None
     cost_usd: MoneyOut
     realized_gain_usd: MoneyOut
+    # Nulo si ya se vendió todo o no se conoce el precio
+    valuation: ValuationResponse | None
 
 
 class OperationResponse(BaseModel):

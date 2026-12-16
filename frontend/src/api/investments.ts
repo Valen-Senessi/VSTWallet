@@ -20,6 +20,18 @@ export type Asset = {
   name: string | null
 }
 
+/** Cuánto vale hoy una tenencia. Los valores en la otra moneda son null si no hay cotización del MEP. */
+export type Valuation = {
+  price: string
+  currency: Currency // cripto en dólares; el resto en pesos
+  price_at: string // cuándo se consultó
+  outdated: boolean // la fuente está fallando: es el último precio conocido
+  value_ars: string | null
+  value_usd: string | null
+  gain_usd: string | null
+  gain_percent: string | null
+}
+
 /** Lo que se tiene de un activo. Los costos están en dólares (al MEP de cada compra). */
 export type Position = {
   asset: Asset
@@ -27,6 +39,7 @@ export type Position = {
   average_price_usd: string | null
   cost_usd: string
   realized_gain_usd: string // ganancia o pérdida de lo ya vendido
+  valuation: Valuation | null // null si ya se vendió todo o no se conoce el precio
 }
 
 export type Operation = {

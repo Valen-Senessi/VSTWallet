@@ -53,6 +53,11 @@ export function ratio(part: string, whole: string): number {
   return Number(toCents(part)) / Number(toCents(whole))
 }
 
+/** Qué porcentaje de `whole` es `part`, con 2 decimales: percentOf("-5.00", "20.00") → "-25.00" */
+export function percentOf(part: string, whole: string): string {
+  return fromCents(divideRounding(toCents(part) * 10000n, toCents(whole)))
+}
+
 /** Aplica el signo elegido con "Tengo / Debo". El cero nunca lleva signo. */
 export function withSign(amount: string, negative: boolean): string {
   return negative && toCents(amount) !== 0n ? `-${amount}` : amount

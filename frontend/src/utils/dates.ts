@@ -56,3 +56,17 @@ const shortFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month:
 export function formatShortDate(day: string): string {
   return shortFormatter.format(new Date(`${day}T00:00:00Z`))
 }
+
+const dateTimeFormatter = new Intl.DateTimeFormat('es-AR', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'America/Buenos_Aires',
+})
+
+/** Un instante ("2026-12-15T18:01:00Z"), en hora argentina → "15 dic, 15:01" */
+export function formatDateTime(instant: string): string {
+  return dateTimeFormatter.format(new Date(instant))
+}

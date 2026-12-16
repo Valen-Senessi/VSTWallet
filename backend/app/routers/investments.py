@@ -9,19 +9,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.deps import CurrentUser, DbSession
-from app.models import Account, Asset, InvestmentOperation, Movement, User
-from app.models.enums import AssetType, Currency, MovementType, OperationType
+from app.models import Account, Asset, DollarQuote, InvestmentOperation, Movement, User
+from app.models.enums import AssetType, Currency, DollarType, MovementType, OperationType
 from app.schemas.investment import (
     AssetDetailResponse,
     AssetResponse,
     OperationInput,
     OperationResponse,
     PositionResponse,
+    ValuationResponse,
 )
 from app.services.accounts import get_usable_account
-from app.services.assets import list_assets
+from app.services.assets import list_assets, refresh_prices
+from app.services.dollar_quotes import get_dollar_quotes
 from app.services.mep_rates import FIRST_DATE, MepRateUnavailable, get_mep_rate
 from app.services.positions import OversoldError, calculate_position
+from app.services.valuation import units_per_price, value_position
 
 router = APIRouter(prefix="/inversiones", tags=["inversiones"])
 
@@ -32,21 +35,24 @@ def _invalid(message: str) -> HTTPException:
     return HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, message)
 
 
-def _units_per_price(asset: Asset) -> int:
-    """Los bonos cotizan cada 100 nominales; el resto, por unidad."""
-    return 100 if asset.type == AssetType.BOND else 1
-
-
-def _position_response(asset: Asset, operations: Sequence[InvestmentOperation]) -> PositionResponse:
+def _position_response(
+    asset: Asset, operations: Sequence[InvestmentOperation], mep: DollarQuote | None
+) -> PositionResponse:
     position = calculate_position(operations)
-    average = position.cost_usd / position.quantity * _units_per_price(asset) if position.quantity else None
+    average = position.cost_usd / position.quantity * units_per_price(asset) if position.quantity else None
+    valuation = value_position(asset, position, mep)
     return PositionResponse(
         asset=AssetResponse.model_validate(asset),
         quantity=position.quantity,
         average_price_usd=average,
         cost_usd=position.cost_usd,
         realized_gain_usd=position.realized_gain_usd,
+        valuation=ValuationResponse.model_validate(valuation) if valuation else None,
     )
+
+
+def _get_mep(db: Session) -> DollarQuote | None:
+    return next((quote for quote in get_dollar_quotes(db).quotes if quote.type == DollarType.MEP), None)
 
 
 def _asset_operations(db: Session, user_id: uuid.UUID, asset_id: uuid.UUID) -> list[InvestmentOperation]:
@@ -77,7 +83,17 @@ def get_assets(tipo: AssetType, user: CurrentUser, db: DbSession) -> list[Asset]
 
 @router.get("", response_model=list[PositionResponse])
 def list_positions(user: CurrentUser, db: DbSession) -> list[PositionResponse]:
-    """Una tenencia por activo, incluidas las que ya se vendieron por completo (cantidad 0)."""
+    """Una tenencia por activo con su valor actual, incluidas las que ya se vendieron (cantidad 0)."""
+    types = db.scalars(
+        select(Asset.type)
+        .join(InvestmentOperation, InvestmentOperation.asset_id == Asset.id)
+        .where(InvestmentOperation.user_id == user.id)
+        .distinct()
+    ).all()
+    if not types:
+        return []
+    refresh_prices(db, types)
+    mep = _get_mep(db)
     rows = db.execute(
         select(Asset, InvestmentOperation)
         .join(InvestmentOperation, InvestmentOperation.asset_id == Asset.id)
@@ -87,11 +103,15 @@ def list_positions(user: CurrentUser, db: DbSession) -> list[PositionResponse]:
     by_asset: dict[uuid.UUID, tuple[Asset, list[InvestmentOperation]]] = {}
     for asset, operation in rows:
         by_asset.setdefault(asset.id, (asset, []))[1].append(operation)
-    return [_position_response(asset, operations) for asset, operations in by_asset.values()]
+    return [_position_response(asset, operations, mep) for asset, operations in by_asset.values()]
 
 
 @router.get("/{asset_id}", response_model=AssetDetailResponse)
 def get_asset_detail(asset_id: uuid.UUID, user: CurrentUser, db: DbSession) -> AssetDetailResponse:
+    asset = db.get(Asset, asset_id)
+    if asset is not None:
+        refresh_prices(db, [asset.type])
+        db.refresh(asset)
     rows = db.execute(
         select(InvestmentOperation, Account.name)
         .outerjoin(Movement, Movement.id == InvestmentOperation.movement_id)
@@ -99,11 +119,10 @@ def get_asset_detail(asset_id: uuid.UUID, user: CurrentUser, db: DbSession) -> A
         .where(InvestmentOperation.user_id == user.id, InvestmentOperation.asset_id == asset_id)
         .order_by(InvestmentOperation.date.desc(), InvestmentOperation.created_at.desc())
     ).all()
-    asset = db.get(Asset, asset_id)
     if asset is None or not rows:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No tenés operaciones de ese activo")
     return AssetDetailResponse(
-        position=_position_response(asset, [operation for operation, _ in rows]),
+        position=_position_response(asset, [operation for operation, _ in rows], _get_mep(db)),
         operations=[
             OperationResponse(
                 id=o.id,
@@ -148,7 +167,7 @@ def create_operation(data: OperationInput, user: CurrentUser, db: DbSession) -> 
     currency = account.currency if account else data.currency
     assert currency is not None  # ya lo validó el esquema
 
-    gross = (data.quantity * data.price / _units_per_price(asset)).quantize(CENT, ROUND_HALF_UP)
+    gross = (data.quantity * data.price / units_per_price(asset)).quantize(CENT, ROUND_HALF_UP)
     total = gross + data.fee if data.type == OperationType.BUY else gross - data.fee
     if gross <= 0 or total <= 0:
         raise _invalid("El total de la operación tiene que ser mayor que cero")
@@ -187,7 +206,8 @@ def create_operation(data: OperationInput, user: CurrentUser, db: DbSession) -> 
     db.flush()
 
     try:
-        response = _position_response(asset, _asset_operations(db, user.id, asset.id))
+        # Sin MEP: no se consulta el precio actual con la base bloqueada. La pantalla lo pide después.
+        response = _position_response(asset, _asset_operations(db, user.id, asset.id), mep=None)
     except OversoldError as exc:
         db.rollback()
         raise _invalid(f"No podés vender más {asset.symbol} de lo que tenías en esa fecha") from exc

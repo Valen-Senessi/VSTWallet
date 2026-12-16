@@ -2,17 +2,9 @@
 
 import { Link } from 'react-router'
 import { DOLLAR_LABELS, type DollarQuotes } from '../api/quotes.ts'
+import { formatDateTime } from '../utils/dates.ts'
 import { formatMoney } from '../utils/money.ts'
 import type { FetchResult } from '../utils/useFetch.ts'
-
-const dateFormatter = new Intl.DateTimeFormat('es-AR', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-  timeZone: 'America/Buenos_Aires',
-})
 
 export function DollarCard({ quotes: { data, error } }: { quotes: FetchResult<DollarQuotes> }) {
   return (
@@ -41,7 +33,7 @@ export function DollarCard({ quotes: { data, error } }: { quotes: FetchResult<Do
                 <tr key={quote.type}>
                   <th scope="row">
                     {DOLLAR_LABELS[quote.type]}
-                    <small>{dateFormatter.format(new Date(quote.quoted_at))}</small>
+                    <small>{formatDateTime(quote.quoted_at)}</small>
                   </th>
                   <td className="amount">{formatMoney(quote.buy, 'ARS')}</td>
                   <td className="amount">{formatMoney(quote.sell, 'ARS')}</td>

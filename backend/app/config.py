@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     # Orígenes desde los que se aceptan passkeys, separados por coma
     webauthn_origins: str = "http://localhost:5173"
 
+    # Precios de cripto: clave gratuita de CoinGecko (plan Demo). Opcional.
+    coingecko_api_key: str = ""
+
     @property
     def webauthn_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.webauthn_origins.split(",") if origin.strip()]

@@ -12,6 +12,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Mensaje para mostrar a partir de cualquier error atrapado en un catch. */
+export function errorText(err: unknown): string {
+  return err instanceof ApiError ? err.message : 'Ocurrió un error inesperado.'
+}
+
 // Función que se llama cuando el backend responde 401 (sesión vencida).
 // La registra el AuthProvider para volver a la pantalla de login.
 let onUnauthorized: (() => void) | null = null

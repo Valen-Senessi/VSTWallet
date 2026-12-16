@@ -28,6 +28,11 @@ export function sumAmounts(amounts: string[]): string {
   return fromCents(amounts.reduce((total, amount) => total + toCents(amount), 0n))
 }
 
+/** Aplica el signo elegido con "Tengo / Debo". El cero nunca lleva signo. */
+export function withSign(amount: string, negative: boolean): string {
+  return negative && toCents(amount) !== 0n ? `-${amount}` : amount
+}
+
 export function isNegative(amount: string): boolean {
   return toCents(amount) < 0n
 }

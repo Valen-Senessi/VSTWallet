@@ -6,7 +6,7 @@ y el resto al frontend.
 
 from fastapi import FastAPI
 
-from app.routers import accounts, auth, health, passkeys
+from app.routers import accounts, auth, categories, health, movements, passkeys
 
 app = FastAPI(
     title="VSTWallet API",
@@ -19,3 +19,5 @@ app.include_router(health.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(passkeys.router, prefix="/api")
 app.include_router(accounts.router, prefix="/api")
+app.include_router(categories.router, prefix="/api")
+app.include_router(movements.router, prefix="/api")

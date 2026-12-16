@@ -57,7 +57,7 @@ Al principio la usa solo el autor, pero se va a compartir con amigos y familia, 
   Las passkeys quedan atadas a este dominio: no cambiarlo sin consultar.
 - Neon: proyecto en `aws-sa-east-1`, base `neondb`. Migración inicial aplicada el 2026-12-14.
 - `/api/docs` (Swagger) queda público en producción. El servicio frontend tiene un rewrite a
-  `/index.html` para que las rutas de React Router (ej.: `/cuentas`) funcionen al recargar (verificar tras el deploy).
+  `/index.html` para que las rutas de React Router (ej.: `/cuentas`) funcionen al recargar (verificado en producción el 2026-12-15).
 
 ### Passkeys / Face ID (paso 5)
 - Backend: librería `webauthn` (py_webauthn 3.x). Frontend: `@simplewebauthn/browser` 14.x.
@@ -111,8 +111,9 @@ VSTWallet/
 - **Resumen mensual:** totales separados por moneda (ARS y USD) hasta tener cotización automática.
 - **Movimientos con `origen` (manual, ajuste, importado, Mercado Pago) e `id_externo`:** para evitar duplicados al importar.
 - **Raíz del repo:** `VSTWallet/`.
-- **Nombre del proyecto: VSTWallet en todos lados** (app, repo, carpetas, base local `vstwallet`, cookies `vst_*`,
+- **Nombre del proyecto: VSTWallet en todos lados** (app, GitHub, Vercel, base local `vstwallet`, cookies `vst_*`,
   claves `vst.*`). "VTMWallet"/"vtm" fue un error de tipeo: no volver a usarlo.
+  La carpeta en la PC del autor sigue siendo `VTMWallet/`: decidió dejarla así (2026-12-15), no insistir.
 
 ### Modelo de datos v1 (confirmado)
 - Tablas y columnas en español; código (clases, atributos) en inglés.
@@ -147,8 +148,8 @@ VSTWallet/
 4. Publicar en Vercel + Neon
 5. Face ID con passkeys
 6. Resto de la v1:
-   - 6a navegación + cuentas (código terminado el 2026-12-15)
-   - 6b movimientos (alta, edición, borrado, lista, ajustar saldo) + botón flotante "+"
+   - 6a navegación + cuentas (publicado el 2026-12-15)
+   - 6b movimientos (alta, edición, borrado, lista, ajustar saldo) + botón flotante "+" (código terminado el 2026-12-15)
    - 6c categorías (ver, crear, renombrar, archivar)
    - 6d resumen mensual (en Inicio)
 
@@ -158,7 +159,11 @@ VSTWallet/
 - La plata viaja como texto con 2 decimales; en el frontend se opera en centavos con BigInt (`src/utils/money.ts`).
 - Formato `$ 1.234,56` / `US$ 1.234,56`, negativos en rojo. Signo con "Tengo / Debo" (el teclado del iPhone no tiene menos).
 - Cuentas: los totales son por moneda y no incluyen archivadas. No se puede cambiar la moneda ni borrar si hay movimientos.
-- Movimientos editables y borrables; fecha por defecto hoy (Argentina).
+- Movimientos editables y borrables; fecha por defecto hoy (Argentina). No se aceptan fechas futuras (el saldo las sumaría antes de tiempo).
+- Los ajustes se generan con `POST /api/cuentas/{id}/ajuste` (saldo real) y no se editan: se borran y se vuelve a ajustar.
+- Transferencias en la misma moneda: entra lo mismo que sale. Entre monedas distintas, el monto que entra es obligatorio.
+- La lista se pide por mes (`GET /api/movimientos?mes=AAAA-MM&cuenta_id=`); el mes y el filtro viven en la URL.
+- Cuentas y categorías archivadas no se pueden usar en movimientos nuevos, pero sí se conservan al editar uno que ya las tenía.
 - Gráfico por categoría: barras horizontales en CSS, sin librería.
 
 ## Versión 1 (alcance acordado)

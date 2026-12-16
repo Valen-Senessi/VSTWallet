@@ -47,6 +47,14 @@ export function updateAccount(id: string, data: AccountData & { archived: boolea
   return apiFetch<Account>(`/cuentas/${encodeURIComponent(id)}`, { method: 'PUT', body: data })
 }
 
+/** Lleva el saldo al valor real: el backend registra un ajuste por la diferencia. */
+export function adjustBalance(id: string, realBalance: string): Promise<Account> {
+  return apiFetch<Account>(`/cuentas/${encodeURIComponent(id)}/ajuste`, {
+    method: 'POST',
+    body: { real_balance: realBalance },
+  })
+}
+
 export function deleteAccount(id: string): Promise<void> {
   return apiFetch<void>(`/cuentas/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }

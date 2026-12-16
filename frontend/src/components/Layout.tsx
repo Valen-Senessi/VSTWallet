@@ -4,7 +4,10 @@
 // como @Body en un layout de Blazor o @RenderBody() en Razor.
 
 import { useEffect, type ReactNode } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+
+// Pantallas donde aparece el botón "+" (en los formularios molestaría)
+const SCREENS_WITH_ADD_BUTTON = ['/', '/movimientos', '/cuentas']
 
 export function Layout() {
   const { pathname } = useLocation()
@@ -19,6 +22,11 @@ export function Layout() {
       <main className="app with-tab-bar">
         <Outlet />
       </main>
+      {SCREENS_WITH_ADD_BUTTON.includes(pathname) && (
+        <Link to="/movimientos/nuevo" className="add-button" aria-label="Nuevo movimiento">
+          +
+        </Link>
+      )}
       <nav className="tab-bar" aria-label="Secciones">
         <Tab to="/" label="Inicio">
           <path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" />

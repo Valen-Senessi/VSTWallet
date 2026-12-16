@@ -8,10 +8,12 @@ import { useAuth, type LockReason } from './auth/AuthContext.ts'
 import { Layout } from './components/Layout.tsx'
 import { AccountsScreen } from './screens/AccountsScreen.tsx'
 import { EditAccountScreen } from './screens/EditAccountScreen.tsx'
+import { EditMovementScreen } from './screens/EditMovementScreen.tsx'
 import { HomeScreen } from './screens/HomeScreen.tsx'
 import { LoginScreen } from './screens/LoginScreen.tsx'
 import { MovementsScreen } from './screens/MovementsScreen.tsx'
 import { NewAccountScreen } from './screens/NewAccountScreen.tsx'
+import { NewMovementScreen } from './screens/NewMovementScreen.tsx'
 import { RegisterScreen } from './screens/RegisterScreen.tsx'
 import { SettingsScreen } from './screens/SettingsScreen.tsx'
 
@@ -38,6 +40,8 @@ function AppRoutes({ user }: { user: User }) {
       <Route element={<Layout />}>
         <Route path="/" element={<HomeScreen user={user} />} />
         <Route path="/movimientos" element={<MovementsScreen />} />
+        <Route path="/movimientos/nuevo" element={<NewMovementScreen />} />
+        <Route path="/movimientos/:id" element={<EditMovementScreen />} />
         <Route path="/cuentas" element={<AccountsScreen />} />
         <Route path="/cuentas/nueva" element={<NewAccountScreen />} />
         <Route path="/cuentas/:id" element={<EditAccountScreen />} />

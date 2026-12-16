@@ -1,15 +1,12 @@
-// /cuentas/:id — ver el saldo, editar, archivar o borrar una cuenta.
+// /cuentas/:id — ver el saldo, ajustarlo, editar, archivar o borrar una cuenta.
 
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { deleteAccount, getAccount, updateAccount, type Account } from '../api/accounts.ts'
-import { ApiError } from '../api/client.ts'
+import { errorText } from '../api/client.ts'
 import { AccountForm } from '../components/AccountForm.tsx'
+import { AdjustBalanceCard } from '../components/AdjustBalanceCard.tsx'
 import { formatMoney, isNegative } from '../utils/money.ts'
-
-function messageFrom(err: unknown): string {
-  return err instanceof ApiError ? err.message : 'Ocurrió un error inesperado.'
-}
 
 export function EditAccountScreen() {
   // Lee el :id de la URL, como un parámetro de ruta {id} en FastAPI
@@ -26,7 +23,7 @@ export function EditAccountScreen() {
         if (!cancelled) setAccount(data)
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(messageFrom(err))
+        if (!cancelled) setError(errorText(err))
       })
     return () => {
       cancelled = true
@@ -45,7 +42,7 @@ export function EditAccountScreen() {
       await action()
       goToList()
     } catch (err) {
-      setError(messageFrom(err))
+      setError(errorText(err))
       setWorking(false)
     }
   }
@@ -78,8 +75,12 @@ export function EditAccountScreen() {
                 {formatMoney(account.balance, account.currency)}
               </strong>
               {account.archived && ' · Archivada'}
+              <br />
+              <Link to={`/movimientos?cuenta=${account.id}`}>Ver movimientos</Link>
             </p>
           </header>
+
+          {!account.archived && <AdjustBalanceCard account={account} onAdjusted={setAccount} />}
 
           <AccountForm
             account={account}

@@ -286,7 +286,7 @@ a.link-button {
 
 /* Barra de pestañas fija abajo, por encima de la línea de inicio del iPhone */
 .with-tab-bar {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 88px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 144px);
 }
 
 .tab-bar {
@@ -418,4 +418,83 @@ fieldset.field {
 .segmented button[aria-pressed='true'] {
   background: var(--border);
   color: var(--text);
+}
+
+/* Links dentro de un texto */
+p a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Botón flotante "+", por encima de la barra de pestañas */
+.add-button {
+  position: fixed;
+  /* A la derecha del contenido, aunque la pantalla sea más ancha que la columna de 480px */
+  right: max(16px, calc(50vw - 224px));
+  bottom: calc(env(safe-area-inset-bottom) + 72px);
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #052e16;
+  font-size: 2rem;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+}
+
+/* Movimientos */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.month-nav button {
+  width: 48px;
+  font-size: 1.3rem;
+}
+
+.account-filter {
+  margin-bottom: 16px;
+}
+
+.day {
+  margin: 20px 0 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.neutral {
+  color: var(--text-muted);
+}
+
+.amount-input {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.form h2 {
+  margin: 0;
+}
+
+.form-ok {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+/* Safari dibuja los campos de fecha con su propio ancho y alineación */
+input[type='date'] {
+  appearance: none;
+  min-width: 0;
+  text-align: left;
+}
+
+input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
 }

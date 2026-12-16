@@ -8,14 +8,14 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import { listAccounts, type Account } from '../api/accounts.ts'
 import { errorText } from '../api/client.ts'
 import { listMovements, type Movement } from '../api/movements.ts'
-import { formatDay, formatMonth, isMonth, monthOf, shiftMonth, today } from '../utils/dates.ts'
+import { MonthNav } from '../components/MonthNav.tsx'
+import { formatDay, isMonth, monthOf, today } from '../utils/dates.ts'
 import { formatMoney, isNegative } from '../utils/money.ts'
 
 export function MovementsScreen() {
   const [params, setParams] = useSearchParams()
-  const currentMonth = monthOf(today())
   const monthParam = params.get('mes')
-  const month = isMonth(monthParam) ? monthParam : currentMonth
+  const month = isMonth(monthParam) ? monthParam : monthOf(today())
   const accountId = params.get('cuenta')
 
   const [accounts, setAccounts] = useState<Account[]>([])
@@ -59,27 +59,7 @@ export function MovementsScreen() {
         <h1>Movimientos</h1>
       </header>
 
-      <div className="month-nav">
-        <button
-          type="button"
-          className="button-secondary"
-          aria-label="Mes anterior"
-          onClick={() => update(shiftMonth(month, -1), accountId)}
-          disabled={month <= '2000-01'}
-        >
-          ‹
-        </button>
-        <strong>{formatMonth(month)}</strong>
-        <button
-          type="button"
-          className="button-secondary"
-          aria-label="Mes siguiente"
-          onClick={() => update(shiftMonth(month, 1), accountId)}
-          disabled={month >= currentMonth}
-        >
-          ›
-        </button>
-      </div>
+      <MonthNav month={month} onChange={(newMonth) => update(newMonth, accountId)} />
 
       {accounts.length > 0 && (
         <select

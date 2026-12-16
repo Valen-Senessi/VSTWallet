@@ -1,13 +1,12 @@
 """Movimientos: listar por mes, crear, editar y borrar."""
 
-import datetime as dt
 import uuid
-from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.dates import Month, month_range
 from app.deps import CurrentUser, DbSession
 from app.models import Account, Category, Movement
 from app.models.enums import MovementType
@@ -72,21 +71,15 @@ def _apply(db: Session, user_id: uuid.UUID, movement: Movement, data: MovementIn
     movement.destination_amount = destination_amount
 
 
-def _month_range(month: str) -> tuple[dt.date, dt.date]:
-    """ "2026-12" → (2026-12-01, 2027-01-01) """
-    start = dt.date.fromisoformat(f"{month}-01")
-    return start, (start + dt.timedelta(days=32)).replace(day=1)
-
-
 @router.get("", response_model=list[MovementResponse])
 def list_movements(
     user: CurrentUser,
     db: DbSession,
-    mes: Annotated[str, Query(pattern=r"^20\d{2}-(0[1-9]|1[0-2])$", examples=["2026-12"])],
+    mes: Month,
     cuenta_id: uuid.UUID | None = None,
 ) -> list[MovementResponse]:
     """Movimientos de un mes. Con cuenta_id, solo los que entran o salen de esa cuenta."""
-    start, end = _month_range(mes)
+    start, end = month_range(mes)
     return find_movements(db, user.id, start=start, end=end, account_id=cuenta_id)
 
 

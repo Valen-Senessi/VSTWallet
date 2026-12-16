@@ -150,8 +150,8 @@ VSTWallet/
 6. Resto de la v1:
    - 6a navegación + cuentas (publicado el 2026-12-15)
    - 6b movimientos (alta, edición, borrado, lista, ajustar saldo) + botón flotante "+" (publicado, probado en el iPhone)
-   - 6c categorías (ver, crear, renombrar, archivar, borrar) en Ajustes → Categorías (código terminado el 2026-12-15)
-   - 6d resumen mensual (en Inicio)
+   - 6c categorías (ver, crear, renombrar, archivar, borrar) en Ajustes → Categorías (publicado)
+   - 6d resumen mensual en Inicio (código terminado el 2026-12-15). Con esto se completa la versión 1.
 
 ### Decisiones del paso 6
 - React Router (`react-router` 8, requiere Node 22.22+). Barra de pestañas: Inicio / Movimientos / Cuentas / Ajustes.
@@ -165,7 +165,10 @@ VSTWallet/
 - La lista se pide por mes (`GET /api/movimientos?mes=AAAA-MM&cuenta_id=`); el mes y el filtro viven en la URL.
 - Cuentas y categorías archivadas no se pueden usar en movimientos nuevos, pero sí se conservan al editar uno que ya las tenía.
 - Categorías: el tipo (gasto/ingreso) no se puede cambiar. Con movimientos se archivan; sin movimientos se pueden borrar.
-- Gráfico por categoría: barras horizontales en CSS, sin librería.
+- Resumen: `GET /api/resumen?mes=AAAA-MM`, por moneda. No cuenta transferencias ni ajustes. Los saldos que se
+  muestran debajo son los actuales, no los del mes elegido.
+- Gráfico por categoría: barras horizontales en CSS, sin librería. Un solo color (`--chart`, azul), porque el verde
+  y el rojo ya significan ingreso y deuda.
 
 ## Versión 1 (alcance acordado)
 1. Registro y login.

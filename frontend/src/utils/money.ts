@@ -28,6 +28,15 @@ export function sumAmounts(amounts: string[]): string {
   return fromCents(amounts.reduce((total, amount) => total + toCents(amount), 0n))
 }
 
+export function subtractAmounts(a: string, b: string): string {
+  return fromCents(toCents(a) - toCents(b))
+}
+
+/** Proporción entre dos montos positivos (0 a 1). Es un float: solo para dibujar y mostrar porcentajes. */
+export function ratio(part: string, whole: string): number {
+  return Number(toCents(part)) / Number(toCents(whole))
+}
+
 /** Aplica el signo elegido con "Tengo / Debo". El cero nunca lleva signo. */
 export function withSign(amount: string, negative: boolean): string {
   return negative && toCents(amount) !== 0n ? `-${amount}` : amount

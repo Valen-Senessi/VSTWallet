@@ -743,3 +743,11 @@ small a {
 .price-note {
   margin-top: 12px;
 }
+
+.total-parts {
+  margin: 8px 0;
+}
+
+.total-parts a {
+  color: inherit;
+}

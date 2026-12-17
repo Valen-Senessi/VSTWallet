@@ -1,7 +1,9 @@
-// Tarjeta "Total estimado": todo lo que hay en las cuentas, en una sola moneda, al dólar MEP.
+// Tarjeta "Total estimado": las cuentas más las inversiones, en una sola moneda, al dólar MEP.
 
 import { useState } from 'react'
+import { Link } from 'react-router'
 import type { Account, Currency } from '../api/accounts.ts'
+import type { Position } from '../api/investments.ts'
 import type { DollarQuote, DollarQuotes } from '../api/quotes.ts'
 import { formatMoney, isNegative, sumAmounts, toCents, toDollars, toPesos } from '../utils/money.ts'
 import type { FetchResult } from '../utils/useFetch.ts'
@@ -13,9 +15,10 @@ const STORAGE_KEY = 'vst.totalCurrency'
 type Props = {
   accounts: Account[] // sin las archivadas
   quotes: FetchResult<DollarQuotes>
+  positions: FetchResult<Position[]>
 }
 
-export function TotalCard({ accounts, quotes }: Props) {
+export function TotalCard({ accounts, quotes, positions }: Props) {
   const [currency, setCurrency] = useState<Currency>(() =>
     localStorage.getItem(STORAGE_KEY) === 'USD' ? 'USD' : 'ARS',
   )
@@ -27,6 +30,9 @@ export function TotalCard({ accounts, quotes }: Props) {
 
   const mep = quotes.data?.quotes.find((quote) => quote.type === 'mep')
   const total = calculateTotal(accounts, currency, mep)
+  const investments = valueInvestments(positions.data ?? [], currency)
+  // Se espera a las dos respuestas para no mostrar por un momento un total incompleto
+  const loading = (quotes.data === null && !quotes.error) || (positions.data === null && !positions.error)
 
   return (
     <section className="card">
@@ -42,21 +48,48 @@ export function TotalCard({ accounts, quotes }: Props) {
         </div>
       </div>
 
-      {total !== null ? (
+      {total !== null && !loading ? (
         <>
           <p className="total-amount">
-            <Balance amount={total.amount} currency={currency} />
+            <Balance amount={sumAmounts([total.amount, investments.amount])} currency={currency} />
           </p>
+          {investments.count > 0 && (
+            <dl className="status-list total-parts">
+              <div>
+                <dt>Cuentas</dt>
+                <dd>
+                  <Balance amount={total.amount} currency={currency} />
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Link to="/inversiones">Inversiones</Link>
+                </dt>
+                <dd className="amount">
+                  {investments.missing < investments.count ? formatMoney(investments.amount, currency) : 'Sin precio'}
+                </dd>
+              </div>
+            </dl>
+          )}
+          {positions.error && <p className="form-error">No se pudieron sumar tus inversiones: {positions.error}</p>}
+          {investments.missing > 0 && (
+            <p className="form-error">
+              {investments.missing === 1
+                ? 'Falta sumar 1 inversión sin precio.'
+                : `Falta sumar ${investments.missing} inversiones sin precio.`}
+            </p>
+          )}
+          {investments.outdated && <p className="form-error">Algunos precios de tus inversiones no están actualizados.</p>}
           {total.converted && (
             <small>
-              Incluye {formatMoney(total.converted.amount, total.converted.currency)} a{' '}
+              {investments.count > 0 ? 'Las cuentas incluyen' : 'Incluye'} {formatMoney(total.converted.amount, total.converted.currency)} a{' '}
               {formatMoney(total.converted.rate, 'ARS')} por dólar (MEP {total.converted.side}).
             </small>
           )}
         </>
       ) : (
         <p className="status">
-          {quotes.data === null && !quotes.error ? 'Calculando…' : 'No se puede calcular sin la cotización del dólar.'}
+          {loading ? 'Calculando…' : 'No se puede calcular sin la cotización del dólar.'}
         </p>
       )}
     </section>
@@ -69,7 +102,23 @@ type Total = {
   converted: { amount: string; currency: Currency; rate: string; side: 'compra' | 'venta' } | null
 }
 
-/** Devuelve null si hace falta convertir y no hay cotización. */
+/** Valor actual de lo que se tiene. El backend ya lo manda en las dos monedas, con el mismo criterio que las cuentas. */
+function valueInvestments(positions: Position[], currency: Currency) {
+  const held = positions.filter((position) => position.quantity !== '0')
+  const values = held.flatMap(({ valuation }) => {
+    // ?. da undefined si valuation es null, como en C#
+    const value = currency === 'ARS' ? valuation?.value_ars : valuation?.value_usd
+    return value ? [value] : []
+  })
+  return {
+    amount: sumAmounts(values),
+    count: held.length,
+    missing: held.length - values.length,
+    outdated: held.some((position) => position.valuation?.outdated),
+  }
+}
+
+/** Total de las cuentas. Devuelve null si hace falta convertir y no hay cotización. */
 function calculateTotal(accounts: Account[], currency: Currency, mep: DollarQuote | undefined): Total | null {
   const other: Currency = currency === 'ARS' ? 'USD' : 'ARS'
   const balanceIn = (c: Currency) => sumAmounts(accounts.filter((a) => a.currency === c).map((a) => a.balance))

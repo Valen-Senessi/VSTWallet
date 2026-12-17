@@ -157,14 +157,15 @@ VSTWallet/
    - 7b total estimado en una sola moneda (pesos o dólares) en Inicio + conversor en `/conversor` (publicado)
 8. Inversiones (acciones, CEDEARs, bonos y cripto):
    - 8a registrar compras y ventas, pestaña Inversiones (publicado)
-   - 8b precios actuales, valor de la cartera, ganancia o pérdida en plata y en % (código terminado el 2026-12-15)
-   - 8c sumar las inversiones al total de Inicio
+   - 8b precios actuales, valor de la cartera, ganancia o pérdida en plata y en % (publicado)
+   - 8c sumar las inversiones al total de Inicio (código terminado el 2026-12-16)
 
 ### Decisiones de los pasos 7 y 8 (confirmadas por el usuario el 2026-12-15)
 - El total en una sola moneda se calcula con el dólar **MEP** (la idea es que se pueda cambiar en Ajustes).
 - Conversión: los dólares que se tienen se valúan al precio de compra (lo que pagan por ellos) y los que se deben,
   al de venta. Con los pesos, al revés. Por eso el total en pesos y en dólares no coinciden por una única cotización.
-- El total se calcula en el frontend (`TotalCard.tsx`), sin cuentas archivadas. La moneda elegida se recuerda en
+- El total se calcula en el frontend (`TotalCard.tsx`): cuentas no archivadas + valor actual de las inversiones. Si los
+  precios fallan o falta alguno, se muestra igual con un aviso. La moneda elegida se recuerda en
   `localStorage` (`vst.totalCurrency`). Elegir otro dólar en Ajustes todavía no está hecho.
 - Comprar una inversión **descuenta de la cuenta** con la que se paga, sin contar como gasto. Lo que ya se tenía de
   antes se carga sin descontar.
@@ -187,7 +188,7 @@ VSTWallet/
   garantías: aislarlo para poder reemplazarlo); CoinGecko para cripto (citar la fuente; sin clave, límite bajo
   compartido por IP). `COINGECKO_API_KEY` es opcional: clave gratuita del plan Demo.
 - Los precios se guardan en `activos` (`precio`, `precio_en`), compartidos por todos. Cripto en dólares, el resto en pesos.
-  Se renuevan al abrir Inversiones si tienen más de 15 minutos, solo de los tipos que el usuario tiene
+  Se renuevan al abrir Inicio o Inversiones si tienen más de 15 minutos, solo de los tipos que el usuario tiene
   (`services/assets.py`). Si la fuente falla queda el último precio (con aviso después de 1 hora) y no se reintenta por
   5 minutos.
 - Valor actual (`services/valuation.py`): pesos → dólares al MEP **venta**, igual que el costo, para que la ganancia dé

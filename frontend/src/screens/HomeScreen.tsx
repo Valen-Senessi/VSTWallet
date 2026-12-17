@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CURRENCY_LABELS, listAccounts, type Account } from '../api/accounts.ts'
+import { listPositions } from '../api/investments.ts'
 import { getDollarQuotes } from '../api/quotes.ts'
 import type { User } from '../api/auth.ts'
 import { errorText } from '../api/client.ts'
@@ -25,7 +26,9 @@ export function HomeScreen({ user }: { user: User }) {
   // Se piden acá una sola vez y se pasan a las tarjetas que los necesitan
   const accounts = useFetch(listAccounts)
   const quotes = useFetch(getDollarQuotes)
+  const positions = useFetch(listPositions)
   const activeAccounts = accounts.data?.filter((account) => !account.archived)
+  const hasInvestments = positions.data?.some((position) => position.quantity !== '0')
 
   return (
     <>
@@ -35,7 +38,9 @@ export function HomeScreen({ user }: { user: User }) {
 
       <PasskeyOffer userId={user.id} />
 
-      {activeAccounts && activeAccounts.length > 0 && <TotalCard accounts={activeAccounts} quotes={quotes} />}
+      {activeAccounts && (activeAccounts.length > 0 || hasInvestments) && (
+        <TotalCard accounts={activeAccounts} quotes={quotes} positions={positions} />
+      )}
 
       <MonthNav month={month} onChange={(newMonth) => setParams({ mes: newMonth }, { replace: true })} />
       <MonthSummary month={month} />

@@ -158,7 +158,8 @@ VSTWallet/
 8. Inversiones (acciones, CEDEARs, bonos y cripto):
    - 8a registrar compras y ventas, pestaña Inversiones (publicado)
    - 8b precios actuales, valor de la cartera, ganancia o pérdida en plata y en % (publicado)
-   - 8c sumar las inversiones al total de Inicio (código terminado el 2026-12-16)
+   - 8c sumar las inversiones al total de Inicio (publicado)
+9. Calculadora de compra de inversiones en `/inversiones/calculadora`, sin IA (código terminado el 2026-12-16)
 
 ### Decisiones de los pasos 7 y 8 (confirmadas por el usuario el 2026-12-15)
 - El total en una sola moneda se calcula con el dólar **MEP** (la idea es que se pueda cambiar en Ajustes).
@@ -193,7 +194,21 @@ VSTWallet/
   5 minutos.
 - Valor actual (`services/valuation.py`): pesos → dólares al MEP **venta**, igual que el costo, para que la ganancia dé
   cero si nada se movió; dólares → pesos al MEP compra. Sin comisiones de venta.
+- Calculadora: cuántas unidades alcanzan con un monto y cuánto sobra. No guarda nada. La cuenta se hace en el frontend
+  (`src/utils/purchase.ts`); el precio sale de `GET /api/inversiones/activos/{id}/precio`. Acciones, CEDEARs y bonos de a
+  una unidad entera; cripto en fracciones. Si la moneda no coincide: dólares → pesos al MEP compra, pesos → dólares al
+  MEP venta. La comisión es un porcentaje opcional.
 - Los activos sin precio se muestran como "Sin precio" y no se cuentan en los totales de la cartera.
+
+### Diseño visual "Obsidian & Gold" (2026-12-16)
+- Pedido por el usuario a partir de un diseño de Google Stitch (pantallas de ingreso e inicio + sistema de diseño). El
+  original está en la PC, fuera del repo: `../diseno/`. Las demás pantallas siguen el mismo sistema.
+- Colores en variables CSS al principio de `src/index.css`. Dorado = acciones, pestaña activa y saldos; verde = ganancias e
+  ingresos; rojo claro = deudas, pérdidas y errores. El diseño no traía verde: se agregó para no confundir.
+- Tipografías Manrope (títulos y montos) y Lato (resto), incluidas con `@fontsource`. Íconos de Material Symbols como
+  SVG en `src/components/Icon.tsx`. No se pide nada a servidores de Google.
+- Logo: `src/assets/logo.webp` (en la app), `public/icons/` (pantalla de inicio) y `public/favicon.png` (solo la billetera).
+- Los campos usan letra de 16px aunque el diseño pida 14: con menos, Safari hace zoom al tocarlos.
 
 ### Decisiones del paso 6
 - React Router (`react-router` 8, requiere Node 22.22+). Barra de pestañas: Inicio / Movimientos / Cuentas / Ajustes.
@@ -209,7 +224,7 @@ VSTWallet/
 - Categorías: el tipo (gasto/ingreso) no se puede cambiar. Con movimientos se archivan; sin movimientos se pueden borrar.
 - Resumen: `GET /api/resumen?mes=AAAA-MM`, por moneda. No cuenta transferencias ni ajustes. Los saldos que se
   muestran debajo son los actuales, no los del mes elegido.
-- Gráfico por categoría: barras horizontales en CSS, sin librería. Un solo color (`--chart`, azul), porque el verde
+- Gráfico por categoría: barras horizontales en CSS, sin librería. Un solo color (`--chart`, dorado), porque el verde
   y el rojo ya significan ingreso y deuda.
 
 ## Versión 1 (alcance acordado)
@@ -235,7 +250,7 @@ VSTWallet/
 
 **Calculadoras**
 - Simulador de inversiones (pedido el 2026-12-15): con la plata que hay en las cuentas, simular compras (ej.: cuántos
-  CEDEARs alcanzan) y proyectar resultados con IA. Diseño [PENDIENTE]
+  CEDEARs alcanzan): hecho en el paso 9. Proyectar resultados con IA: diseño [PENDIENTE]
 - Conversor de monedas con cotización en vivo
 - Interés compuesto y plazo fijo
 - Cuotas vs. contado, considerando la inflación

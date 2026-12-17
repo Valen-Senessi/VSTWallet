@@ -8,6 +8,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client.ts'
 import { useAuth, type LockReason } from '../auth/AuthContext.ts'
 import { biometricName, hasPasskeyOnDevice, passkeyErrorMessage } from '../auth/passkeySupport.ts'
+import { Icon } from '../components/Icon.tsx'
+import { Logo } from '../components/Logo.tsx'
+import { TextField } from '../components/TextField.tsx'
 
 const NOTICES: Partial<Record<LockReason, string>> = {
   background: 'La app se bloqueó porque estuvo un rato en segundo plano.',
@@ -27,11 +30,13 @@ export function LoginScreen({ reason, onGoToRegister }: Props) {
   const [submitting, setSubmitting] = useState(false)
 
   const supportsPasskeys = browserSupportsWebAuthn()
-  // Si este dispositivo ya tiene Face ID activado, se muestra como opción principal
-  const passkeyFirst = supportsPasskeys && hasPasskeyOnDevice()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault() // evita que el navegador recargue la página al enviar el form
+    if (!email.trim() || !password) {
+      setError('Escribí tu email y tu contraseña.')
+      return
+    }
     setError(null)
     setSubmitting(true)
     try {
@@ -60,7 +65,7 @@ export function LoginScreen({ reason, onGoToRegister }: Props) {
   const autoPromptDone = useRef(false)
   useEffect(() => {
     // useRef evita pedirlo dos veces (en desarrollo, React ejecuta los efectos dos veces)
-    if (autoPromptDone.current || !passkeyFirst || reason === 'logout') return
+    if (autoPromptDone.current || !supportsPasskeys || !hasPasskeyOnDevice() || reason === 'logout') return
     autoPromptDone.current = true
     void handlePasskey()
     // Solo al aparecer la pantalla: por eso la lista de dependencias está vacía
@@ -69,65 +74,52 @@ export function LoginScreen({ reason, onGoToRegister }: Props) {
 
   const notice = NOTICES[reason]
 
-  const passkeyButton = supportsPasskeys && (
-    <button
-      type="button"
-      className={passkeyFirst ? undefined : 'button-secondary'}
-      onClick={handlePasskey}
-      disabled={submitting}
-    >
-      Entrar con {biometricName}
-    </button>
-  )
-
   return (
     <main className="app auth-screen">
-      <header className="app-header">
-        <h1>VSTWallet</h1>
-        <p className="subtitle">Ingresá para ver tus finanzas</p>
+      <header className="auth-header">
+        <Logo size={96} />
+        <p>Ingresá para ver tus finanzas</p>
       </header>
 
       {notice && <p className="notice">{notice}</p>}
 
-      {passkeyFirst && (
-        <>
-          {passkeyButton}
-          <p className="divider">o con tu contraseña</p>
-        </>
-      )}
-
       <form className="card form" onSubmit={handleSubmit} noValidate>
-        <label className="field">
-          <span>Email</span>
-          <input
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            autoCapitalize="none"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </label>
-
-        <label className="field">
-          <span>Contraseña</span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
+        <TextField
+          label="Email"
+          icon="mail"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          placeholder="tu@email.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <TextField
+          label="Contraseña"
+          icon="lock"
+          type="password"
+          autoComplete="current-password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
         {error && <p className="form-error" role="alert">{error}</p>}
 
-        <button type="submit" className={passkeyFirst ? 'button-secondary' : undefined} disabled={submitting || !email || !password}>
-          {submitting ? 'Ingresando…' : 'Ingresar'}
-        </button>
-
-        {!passkeyFirst && passkeyButton}
+        <div className="button-stack">
+          <button type="submit" disabled={submitting}>
+            {submitting ? 'Ingresando…' : 'Ingresar'}
+          </button>
+          {supportsPasskeys && (
+            <button type="button" className="button-secondary" onClick={handlePasskey} disabled={submitting}>
+              <Icon name={biometricName === 'Face ID' ? 'face' : 'fingerprint'} />
+              Entrar con {biometricName}
+            </button>
+          )}
+        </div>
       </form>
 
       <p className="switch-screen">

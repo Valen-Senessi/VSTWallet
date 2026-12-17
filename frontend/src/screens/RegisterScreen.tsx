@@ -4,6 +4,8 @@ import { useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client.ts'
 import { useAuth } from '../auth/AuthContext.ts'
 import { PASSWORD_RULES, isPasswordValid } from '../auth/passwordRules.ts'
+import { Logo } from '../components/Logo.tsx'
+import { TextField } from '../components/TextField.tsx'
 
 type Props = {
   onGoToLogin: () => void
@@ -37,54 +39,53 @@ export function RegisterScreen({ onGoToLogin }: Props) {
 
   return (
     <main className="app auth-screen">
-      <header className="app-header">
+      <header className="auth-header">
+        <Logo size={72} />
         <h1>Crear cuenta</h1>
-        <p className="subtitle">Tus datos solo los ves vos</p>
+        <p>Tus datos solo los ves vos</p>
       </header>
 
       <form className="card form" onSubmit={handleSubmit} noValidate>
-        <label className="field">
-          <span>Nombre</span>
-          <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required />
-        </label>
+        <TextField
+          label="Nombre"
+          type="text"
+          autoComplete="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
 
-        <label className="field">
-          <span>Email</span>
-          <input
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            autoCapitalize="none"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </label>
+        <TextField
+          label="Email"
+          icon="mail"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
 
-        <label className="field">
-          <span>
-            DNI <span className="optional">(opcional)</span>
-          </span>
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="12345678"
-            value={dni}
-            onChange={(e) => setDni(e.target.value)}
-          />
-        </label>
+        <TextField
+          label={<>DNI <span className="optional">(opcional)</span></>}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="12345678"
+          value={dni}
+          onChange={(e) => setDni(e.target.value)}
+        />
 
-        <label className="field">
-          <span>Contraseña</span>
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
+        <TextField
+          label="Contraseña"
+          icon="lock"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
         {/* Lista que se actualiza mientras se escribe: cada render vuelve a evaluar las reglas */}
         <ul className="password-rules">
@@ -98,16 +99,15 @@ export function RegisterScreen({ onGoToLogin }: Props) {
           })}
         </ul>
 
-        <label className="field">
-          <span>Repetir contraseña</span>
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={passwordRepeat}
-            onChange={(e) => setPasswordRepeat(e.target.value)}
-            required
-          />
-        </label>
+        <TextField
+          label="Repetir contraseña"
+          icon="lock"
+          type="password"
+          autoComplete="new-password"
+          value={passwordRepeat}
+          onChange={(e) => setPasswordRepeat(e.target.value)}
+          required
+        />
         {passwordRepeat !== '' && !passwordsMatch && <p className="form-error">Las contraseñas no coinciden.</p>}
 
         {error && <p className="form-error" role="alert">{error}</p>}

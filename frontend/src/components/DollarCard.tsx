@@ -2,6 +2,7 @@
 
 import { Link } from 'react-router'
 import { DOLLAR_LABELS, type DollarQuotes } from '../api/quotes.ts'
+import { Icon } from './Icon.tsx'
 import { formatDateTime } from '../utils/dates.ts'
 import { formatMoney } from '../utils/money.ts'
 import type { FetchResult } from '../utils/useFetch.ts'
@@ -12,6 +13,7 @@ export function DollarCard({ quotes: { data, error } }: { quotes: FetchResult<Do
       <div className="total-header">
         <h2>Dólar hoy</h2>
         <Link to="/conversor" className="link-button">
+          <Icon name="exchange" />
           Convertir
         </Link>
       </div>
@@ -22,8 +24,7 @@ export function DollarCard({ quotes: { data, error } }: { quotes: FetchResult<Do
           <table className="quotes">
             <thead>
               <tr>
-                {/* Encabezado solo para lectores de pantalla: a la vista es obvio */}
-                <th scope="col" aria-label="Tipo de dólar" />
+                <th scope="col">Cotización</th>
                 <th scope="col">Compra</th>
                 <th scope="col">Venta</th>
               </tr>

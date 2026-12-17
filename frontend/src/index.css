@@ -1,17 +1,25 @@
 /* Estilos globales, pensados primero para el celular (mobile-first). */
 
 :root {
-  --bg: #0b1220;
-  --surface: #131c2e;
-  --border: #22304a;
-  --text: #e5e9f0;
-  --text-muted: #8a96ab;
-  --accent: #22c55e;
-  --danger: #f87171;
-  --chart: #3987e5;
+  /* Sistema "Obsidian & Gold" */
+  --bg: #131316;
+  --nav: #0e0e11; /* campos y barra de pestañas: más oscuro que el fondo */
+  --surface: #1b1b1e;
+  --surface-high: #2a2a2d;
+  --surface-highest: #353438;
+  --border: #4d4635;
+  --text: #e4e1e6;
+  --text-muted: #d0c5af;
+  --outline: #99907c;
+  --accent: #f2ca50;
+  --on-accent: #3c2f00;
+  --positive: #7fd69a; /* ganancias: el dorado ya significa acción */
+  --danger: #ffb4ab;
+  --chart: #d4af37;
+  --display: 'Manrope', system-ui, sans-serif;
 
   color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
@@ -30,14 +38,51 @@ body {
 
 /* Respeta el notch y la barra inferior del iPhone en modo pantalla completa */
 .app {
-  max-width: 480px;
+  max-width: 520px;
   margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 24px);
 }
 
+/* Manrope: títulos y montos destacados */
+h1,
+h2,
+h3,
+.month-nav strong,
+.list-item strong,
+.totals .amount,
+.operation-summary .amount {
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+h1 {
+  font-weight: 700;
+}
+
+.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+}
+
+.logo {
+  flex: none;
+  display: block;
+  border-radius: 21%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .app-header h1 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: clamp(1.6rem, 8vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -0.25px;
+  overflow-wrap: anywhere;
 }
 
 .subtitle {
@@ -49,7 +94,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 16px;
+  padding: 20px;
 }
 
 .card h2 {
@@ -88,7 +133,7 @@ body {
 }
 
 .ok {
-  color: var(--accent);
+  color: var(--positive);
 }
 
 .bad {
@@ -97,15 +142,22 @@ body {
 
 button,
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  min-height: 44px; /* tamaño mínimo cómodo para tocar con el dedo */
+  min-height: 46px; /* cómodo para tocar con el dedo */
+  padding: 8px 16px;
   border: 0;
   border-radius: 12px;
   background: var(--accent);
-  color: #052e16;
+  color: var(--on-accent);
   font: inherit;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 700;
   cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
 
 button:disabled {
@@ -114,7 +166,7 @@ button:disabled {
 }
 
 .button-secondary {
-  background: transparent;
+  background: var(--surface-high);
   color: var(--text);
   border: 1px solid var(--border);
 }
@@ -125,7 +177,8 @@ button:disabled {
   padding: 8px 4px;
   background: none;
   color: var(--accent);
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 /* Pantallas de login y registro */
@@ -133,20 +186,14 @@ button:disabled {
   display: grid;
   place-items: center;
   min-height: 100dvh;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text-muted);
 }
 
-.auth-screen .app-header {
-  margin-top: 8dvh;
-}
 
 .screen-header {
   margin-bottom: 24px;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
 }
 
@@ -161,11 +208,13 @@ button:disabled {
 
 .field {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
-.field > span {
-  font-size: 0.9rem;
+.field > span,
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 700;
   color: var(--text-muted);
 }
 
@@ -177,11 +226,11 @@ button:disabled {
 input,
 select {
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg);
+  border-radius: 12px;
+  background: var(--nav);
   color: var(--text);
   /* 16px como mínimo: con menos, Safari en iPhone hace zoom al tocar el campo */
   font: inherit;
@@ -190,9 +239,8 @@ select {
 
 input:focus,
 select:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-  border-color: transparent;
+  outline: 1px solid var(--accent);
+  border-color: var(--accent);
 }
 
 .password-rules {
@@ -204,7 +252,7 @@ select:focus {
 }
 
 .password-rules .ok {
-  color: var(--accent);
+  color: var(--positive);
 }
 
 .form-error {
@@ -223,12 +271,6 @@ select:focus {
   font-size: 0.9rem;
 }
 
-.divider {
-  margin: 16px 0;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
 
 .card.highlight {
   border-color: var(--accent);
@@ -275,13 +317,13 @@ select:focus {
 
 /* Enlaces con aspecto de botón */
 a.button {
-  display: grid;
-  place-items: center;
   text-decoration: none;
 }
 
 a.link-button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   text-decoration: none;
 }
 
@@ -295,8 +337,8 @@ a.link-button {
   inset: auto 0 0;
   display: flex;
   justify-content: center;
-  padding: 0 4px env(safe-area-inset-bottom);
-  background: var(--surface);
+  padding: 4px 4px env(safe-area-inset-bottom);
+  background: var(--nav);
   border-top: 1px solid var(--border);
 }
 
@@ -311,6 +353,7 @@ a.link-button {
   gap: 2px;
   color: var(--text-muted);
   font-size: clamp(0.6rem, 2.9vw, 0.72rem); /* cinco pestañas también en pantallas chicas */
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -319,13 +362,8 @@ a.link-button {
 }
 
 .tab svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 22px;
+  height: 22px;
 }
 
 /* Cuentas */
@@ -396,9 +434,10 @@ fieldset.field {
 }
 
 .field > legend {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   padding: 0;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
   color: var(--text-muted);
 }
 
@@ -408,18 +447,22 @@ fieldset.field {
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg);
+  border-radius: 999px;
+  background: var(--surface-highest);
 }
 
 .segmented button {
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
+  font-size: 0.85rem;
 }
 
 .segmented button[aria-pressed='true'] {
-  background: var(--border);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* Links dentro de un texto */
@@ -431,19 +474,17 @@ p a {
 /* Botón flotante "+", por encima de la barra de pestañas */
 .add-button {
   position: fixed;
-  /* A la derecha del contenido, aunque la pantalla sea más ancha que la columna de 480px */
-  right: max(16px, calc(50vw - 224px));
-  bottom: calc(env(safe-area-inset-bottom) + 72px);
+  /* A la derecha del contenido, aunque la pantalla sea más ancha que la columna de 520px */
+  right: max(16px, calc(50vw - 244px));
+  bottom: calc(env(safe-area-inset-bottom) + 76px);
   width: 56px;
   height: 56px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: var(--accent);
-  color: #052e16;
-  font-size: 2rem;
-  line-height: 1;
-  text-decoration: none;
+  color: var(--on-accent);
+  font-size: 1.6rem;
   box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
 }
 
@@ -457,7 +498,10 @@ p a {
 }
 
 .month-nav button {
-  width: 48px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: var(--surface);
   font-size: 1.3rem;
 }
 
@@ -466,7 +510,7 @@ p a {
 }
 
 .day {
-  margin: 20px 0 8px;
+  margin: 24px 0 8px;
   font-size: 0.9rem;
   color: var(--text-muted);
 }
@@ -486,7 +530,7 @@ p a {
 
 .form-ok {
   margin: 0;
-  color: var(--accent);
+  color: var(--positive);
   font-size: 0.9rem;
 }
 
@@ -582,8 +626,8 @@ input[type='date']::-webkit-date-and-time-value {
 
 .quotes thead th {
   padding-top: 0;
-  font-size: 0.8rem;
-  font-weight: 400;
+  font-size: 0.75rem;
+  font-weight: 700;
   color: var(--text-muted);
 }
 
@@ -591,13 +635,23 @@ input[type='date']::-webkit-date-and-time-value {
   border-top: 1px solid var(--border);
 }
 
-.quotes tbody th {
+.quotes th:first-child {
   padding-left: 0;
   text-align: left;
 }
 
+.quotes td:last-child {
+  color: var(--accent);
+}
+
+.quotes tbody th {
+  font-family: var(--display);
+  font-weight: 600;
+}
+
 .quotes tbody th small {
   display: block;
+  font-family: 'Lato', system-ui, sans-serif;
   font-weight: 400;
 }
 
@@ -618,16 +672,25 @@ small a {
   margin: 0;
 }
 
+.total-header .total-label {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
 .total-amount {
   margin: 0;
-  font-size: 1.75rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 8vw, 2.1rem);
+  line-height: 1.3;
+  letter-spacing: -0.25px;
   overflow-wrap: anywhere;
 }
 
 .segmented.small button {
-  min-height: 36px;
-  padding: 0 10px;
-  font-size: 0.85rem;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.75rem;
 }
 
 .conversion {
@@ -750,4 +813,150 @@ small a {
 
 .total-parts a {
   color: inherit;
+}
+
+.calculator-link {
+  margin: 16px 0;
+}
+
+/* Recuadro con un ícono o unas iniciales */
+.tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-high);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tile .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.empty-card {
+  display: flex;
+  gap: 16px;
+}
+
+.empty-card h2,
+.empty-card p {
+  margin: 0;
+}
+
+.empty-card p {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Cada cuenta en su propia tarjeta */
+.account-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.account-cards .list-item {
+  padding: 14px 16px;
+}
+
+.account-cards .list-item-text {
+  flex: 1 1 90px;
+}
+
+.account-cards .amount:not(.bad) {
+  color: var(--accent);
+}
+
+/* Ingreso y registro */
+.auth-screen {
+  min-height: 100dvh;
+  max-width: 448px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-header {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.auth-header h1 {
+  margin: 8px 0 0;
+  font-size: 1.5rem;
+}
+
+.auth-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.button-stack {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.button-stack .button-secondary .icon {
+  color: var(--accent);
+}
+
+.input-box {
+  position: relative;
+}
+
+.input-box > .icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  translate: 0 -50%;
+  color: var(--outline);
+  pointer-events: none;
+}
+
+.input-box.with-icon input {
+  padding-left: 42px;
+}
+
+.input-box.with-toggle input {
+  padding-right: 48px;
+}
+
+.input-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--outline);
+}
+
+input::placeholder {
+  color: var(--outline);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  button:not(:disabled, .link-button, .input-toggle, .button-secondary):hover,
+  a.button:not(.button-secondary):hover {
+    background: #d4af37;
+  }
+
+  .button-secondary:not(:disabled):hover,
+  .account-cards .list-item:hover {
+    border-color: var(--accent);
+  }
 }

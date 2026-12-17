@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const THEME_COLOR = '#0b1220'
+const THEME_COLOR = '#131316'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,7 +12,7 @@ export default defineConfig({
       // El service worker se actualiza solo cuando publicamos una versión nueva
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'VSTWallet',
         short_name: 'VSTWallet',
@@ -31,6 +31,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Además del código, guarda las tipografías y el logo para usarlos sin conexión
+        globPatterns: ['**/*.{js,css,html,woff2,webp}'],
         // Las rutas /api/* siempre van al backend: el service worker no las intercepta
         navigateFallbackDenylist: [/^\/api\//],
       },

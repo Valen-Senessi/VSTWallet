@@ -33,7 +33,7 @@ export function subtractAmounts(a: string, b: string): string {
 }
 
 /** División entera redondeando al más cercano (BigInt por sí solo descarta los decimales). */
-function divideRounding(dividend: bigint, divisor: bigint): bigint {
+export function divideRounding(dividend: bigint, divisor: bigint): bigint {
   const half = divisor / 2n
   return (dividend < 0n ? dividend - half : dividend + half) / divisor
 }
@@ -106,9 +106,15 @@ export function parseAmount(text: string): string | null {
 const PRECISE_DECIMALS = 8
 
 /** "0.5" → 50000000n (unidades de 0,00000001) */
-function toPrecise(value: string): bigint {
+export function toPrecise(value: string): bigint {
   const [integer, decimals = ''] = value.split('.')
   return BigInt(integer + decimals.padEnd(PRECISE_DECIMALS, '0'))
+}
+
+/** 50000000n → "0.50000000" */
+export function fromPrecise(value: bigint): string {
+  const digits = value.toString().padStart(PRECISE_DECIMALS + 1, '0')
+  return `${digits.slice(0, -PRECISE_DECIMALS)}.${digits.slice(-PRECISE_DECIMALS)}`
 }
 
 /**

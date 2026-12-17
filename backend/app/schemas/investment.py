@@ -32,6 +32,13 @@ class AssetResponse(BaseModel):
     name: str | None
 
 
+class AssetPriceResponse(BaseModel):
+    price: PreciseOut
+    currency: Currency
+    price_at: dt.datetime
+    outdated: bool
+
+
 class OperationInput(BaseModel):
     type: OperationType
     asset_id: uuid.UUID

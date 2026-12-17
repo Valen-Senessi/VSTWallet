@@ -37,7 +37,7 @@ export function TotalCard({ accounts, quotes, positions }: Props) {
   return (
     <section className="card">
       <div className="total-header">
-        <h2>Total estimado</h2>
+        <h2 className="total-label">Total estimado</h2>
         <div className="segmented small" role="group" aria-label="Moneda del total">
           <button type="button" aria-pressed={currency === 'ARS'} onClick={() => handleChange('ARS')}>
             Pesos

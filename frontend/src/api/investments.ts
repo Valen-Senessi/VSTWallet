@@ -20,6 +20,13 @@ export type Asset = {
   name: string | null
 }
 
+export type AssetPrice = {
+  price: string // en bonos, cada 100 nominales
+  currency: Currency
+  price_at: string
+  outdated: boolean
+}
+
 /** Cuánto vale hoy una tenencia. Los valores en la otra moneda son null si no hay cotización del MEP. */
 export type Valuation = {
   price: string
@@ -70,6 +77,10 @@ export function listAssets(type: AssetType): Promise<Asset[]> {
   return apiFetch<Asset[]>(`/inversiones/activos?${new URLSearchParams({ tipo: type })}`)
 }
 
+export function getAssetPrice(assetId: string): Promise<AssetPrice> {
+  return apiFetch<AssetPrice>(`/inversiones/activos/${encodeURIComponent(assetId)}/precio`)
+}
+
 export function listPositions(): Promise<Position[]> {
   return apiFetch<Position[]>('/inversiones')
 }
@@ -90,3 +101,11 @@ export function deleteOperation(id: string): Promise<void> {
 export function unitsPerPrice(type: AssetType): bigint {
   return type === 'bono' ? 100n : 1n
 }
+
+/** De dónde sale el precio de cada tipo de activo. */
+export function priceSource(type: AssetType): { name: string; url: string } {
+  return type === 'cripto' ? COINGECKO : DATA912
+}
+
+const DATA912 = { name: 'data912', url: 'https://data912.com' }
+const COINGECKO = { name: 'CoinGecko', url: 'https://www.coingecko.com' }

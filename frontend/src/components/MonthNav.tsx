@@ -1,5 +1,6 @@
 // Selector de mes con flechas, usado en Inicio y en Movimientos. No deja pasar del mes actual.
 
+import { Icon } from './Icon.tsx'
 import { formatMonth, monthOf, shiftMonth, today } from '../utils/dates.ts'
 
 type Props = {
@@ -17,7 +18,7 @@ export function MonthNav({ month, onChange }: Props) {
         onClick={() => onChange(shiftMonth(month, -1))}
         disabled={month <= '2000-01'}
       >
-        ‹
+        <Icon name="left" />
       </button>
       <strong>{formatMonth(month)}</strong>
       <button
@@ -27,7 +28,7 @@ export function MonthNav({ month, onChange }: Props) {
         onClick={() => onChange(shiftMonth(month, 1))}
         disabled={month >= monthOf(today())}
       >
-        ›
+        <Icon name="right" />
       </button>
     </div>
   )

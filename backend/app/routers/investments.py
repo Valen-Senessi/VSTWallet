@@ -13,6 +13,7 @@ from app.models import Account, Asset, DollarQuote, InvestmentOperation, Movemen
 from app.models.enums import AssetType, Currency, DollarType, MovementType, OperationType
 from app.schemas.investment import (
     AssetDetailResponse,
+    AssetPriceResponse,
     AssetResponse,
     OperationInput,
     OperationResponse,
@@ -24,7 +25,7 @@ from app.services.assets import list_assets, refresh_prices
 from app.services.dollar_quotes import get_dollar_quotes
 from app.services.mep_rates import FIRST_DATE, MepRateUnavailable, get_mep_rate
 from app.services.positions import OversoldError, calculate_position
-from app.services.valuation import units_per_price, value_position
+from app.services.valuation import is_outdated, price_currency, units_per_price, value_position
 
 router = APIRouter(prefix="/inversiones", tags=["inversiones"])
 
@@ -79,6 +80,26 @@ def get_assets(tipo: AssetType, user: CurrentUser, db: DbSession) -> list[Asset]
             status.HTTP_503_SERVICE_UNAVAILABLE, "No se pudo obtener la lista de activos. Probá de nuevo en un rato."
         )
     return assets
+
+
+@router.get("/activos/{asset_id}/precio", response_model=AssetPriceResponse)
+def get_asset_price(asset_id: uuid.UUID, user: CurrentUser, db: DbSession) -> AssetPriceResponse:
+    """Precio actual de cualquier activo del catálogo, se tenga o no. Lo usa la calculadora."""
+    asset = db.get(Asset, asset_id)
+    if asset is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No se encontró el activo")
+    refresh_prices(db, [asset.type])
+    db.refresh(asset)
+    if asset.price is None or asset.price_at is None:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "No hay un precio disponible para ese activo. Probá de nuevo en un rato."
+        )
+    return AssetPriceResponse(
+        price=asset.price,
+        currency=price_currency(asset),
+        price_at=asset.price_at,
+        outdated=is_outdated(asset.price_at),
+    )
 
 
 @router.get("", response_model=list[PositionResponse])

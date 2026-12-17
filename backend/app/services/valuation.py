@@ -38,6 +38,10 @@ def price_currency(asset: Asset) -> Currency:
     return Currency.USD if asset.type == AssetType.CRYPTO else Currency.ARS
 
 
+def is_outdated(price_at: datetime) -> bool:
+    return datetime.now(UTC) - price_at > OUTDATED_AFTER
+
+
 def value_position(asset: Asset, position: Position, mep: DollarQuote | None) -> Valuation | None:
     """None si ya se vendió todo o si no se conoce el precio."""
     if not position.quantity or asset.price is None or asset.price_at is None:
@@ -55,7 +59,7 @@ def value_position(asset: Asset, position: Position, mep: DollarQuote | None) ->
         price=asset.price,
         currency=currency,
         price_at=asset.price_at,
-        outdated=datetime.now(UTC) - asset.price_at > OUTDATED_AFTER,
+        outdated=is_outdated(asset.price_at),
         value_ars=value_ars,
         value_usd=value_usd,
         gain_usd=gain_usd,

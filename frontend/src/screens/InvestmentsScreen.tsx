@@ -53,6 +53,12 @@ export function InvestmentsScreen() {
         </>
       )}
 
+      {positions !== null && (
+        <Link to="/inversiones/calculadora" className="button button-secondary calculator-link">
+          Calcular cuánto puedo comprar
+        </Link>
+      )}
+
       {sold.length > 0 && (
         <>
           <button type="button" className="link-button" onClick={() => setShowSold(!showSold)}>

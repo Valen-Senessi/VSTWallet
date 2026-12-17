@@ -11,6 +11,8 @@ import { getSummary, type CurrencySummary, type MonthlySummary } from '../api/su
 import { AccountList, Balance } from '../components/AccountList.tsx'
 import { CategoryChart } from '../components/CategoryChart.tsx'
 import { DollarCard } from '../components/DollarCard.tsx'
+import { Icon } from '../components/Icon.tsx'
+import { Logo } from '../components/Logo.tsx'
 import { MonthNav } from '../components/MonthNav.tsx'
 import { PasskeyOffer } from '../components/PasskeyOffer.tsx'
 import { TotalCard } from '../components/TotalCard.tsx'
@@ -34,6 +36,7 @@ export function HomeScreen({ user }: { user: User }) {
     <>
       <header className="app-header screen-header">
         <h1>Hola, {user.name}</h1>
+        <Logo size={48} />
       </header>
 
       <PasskeyOffer userId={user.id} />
@@ -84,9 +87,14 @@ function MonthSummary({ month }: { month: string }) {
   if (summary === null) return <p className="status">Cargando…</p>
   if (summary.currencies.length === 0) {
     return (
-      <section className="card">
-        <h2>Sin gastos ni ingresos</h2>
-        <p className="status">No hay nada cargado en este mes. Tocá + para agregar un movimiento.</p>
+      <section className="card empty-card">
+        <span className="tile">
+          <Icon name="receipt" />
+        </span>
+        <div>
+          <h2>Sin gastos ni ingresos</h2>
+          <p>No hay nada cargado en este mes. Tocá + para agregar un movimiento.</p>
+        </div>
       </section>
     )
   }

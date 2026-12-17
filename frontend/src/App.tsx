@@ -6,8 +6,10 @@ import { Navigate, Route, Routes } from 'react-router'
 import type { User } from './api/auth.ts'
 import { useAuth, type LockReason } from './auth/AuthContext.ts'
 import { Layout } from './components/Layout.tsx'
+import { Logo } from './components/Logo.tsx'
 import { AccountsScreen } from './screens/AccountsScreen.tsx'
 import { AssetScreen } from './screens/AssetScreen.tsx'
+import { CalculatorScreen } from './screens/CalculatorScreen.tsx'
 import { CategoriesScreen } from './screens/CategoriesScreen.tsx'
 import { ConverterScreen } from './screens/ConverterScreen.tsx'
 import { EditAccountScreen } from './screens/EditAccountScreen.tsx'
@@ -28,7 +30,11 @@ function App() {
 
   switch (state.status) {
     case 'checking':
-      return <main className="app splash">VSTWallet</main>
+      return (
+        <main className="app splash">
+          <Logo size={96} />
+        </main>
+      )
 
     case 'authenticated':
       return <AppRoutes user={state.user} />
@@ -53,6 +59,7 @@ function AppRoutes({ user }: { user: User }) {
         <Route path="/cuentas/:id" element={<EditAccountScreen />} />
         <Route path="/inversiones" element={<InvestmentsScreen />} />
         <Route path="/inversiones/nueva" element={<NewOperationScreen />} />
+        <Route path="/inversiones/calculadora" element={<CalculatorScreen />} />
         <Route path="/inversiones/:id" element={<AssetScreen />} />
         <Route path="/conversor" element={<ConverterScreen />} />
         <Route path="/ajustes" element={<SettingsScreen user={user} />} />
